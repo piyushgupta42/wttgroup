@@ -1,163 +1,103 @@
-export type HomeSectionKey =
-  | "hero"
-  | "what-we-do"
-  | "why-wtt"
-  | "brands"
-  | "recognitions";
+export const HOME_SECTION_KEYS = [
+  "hero",
+  "what-we-do",
+  "why-wtt",
+  "brands",
+  "recognitions",
+] as const;
 
-export interface HeroSection {
-  section: "hero";
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
+export interface HomeHeroContent {
   eyebrow: string;
-
   headline: string;
-
   accentText: string;
-
   description: string;
-
-  backgroundImage: string;
-
   backgroundVideo: string;
-
-  buttonText: string;
-
-  buttonUrl: string;
-
+  mobileBackgroundVideo: string;
   scrollText: string;
-
   isActive: boolean;
 }
 
-export interface WhatWeDoSection {
-  section: "what-we-do";
+export interface HomeServiceItem {
+  number: string;
+  title: string;
+  description: string;
+}
 
-  eyebrow: string;
-
-  topLabel: string;
-
+export interface WhatWeDoContent {
   headlineLine1: string;
-
   headlineAccent: string;
-
-  headlineLine2: string;
-
   paragraphs: string[];
-
+  services: HomeServiceItem[];
   image: string;
-
   imageEyebrow: string;
-
+  imageCaption: string;
   imageTitle: string;
-
   imageAccent: string;
-
+  imageBottomLine: string;
   bottomText: string;
-
-  buttonText: string;
-
   isActive: boolean;
 }
 
 export interface WhyWttItem {
   id: string;
-
   number: string;
-
   title: string;
-
+  lead: string;
   description: string;
 }
 
-export interface WhyWttSection {
-  section: "why-wtt";
-
-  eyebrow: string;
-
-  topLabel: string;
-
-  headlineLine1: string;
-
-  headlineLine2: string;
-
-  paragraphs: string[];
-
+export interface WhyWttContent {
+  headingLine1: string;
+  headingLine2: string;
+  headingAccent: string;
+  lead: string;
+  description: string;
   philosophyItems: WhyWttItem[];
-
   isActive: boolean;
 }
 
-export interface BrandItem {
+export interface HomeBrandItem {
   id: string;
-
   name: string;
-
-  category: string;
-
   logo: string;
-
-  order: number;
-
   isActive: boolean;
 }
 
-export interface BrandsSection {
-  section: "brands";
-
-  eyebrow: string;
-
-  topLabel: string;
-
-  headlineLine1: string;
-
-  headlineLine2: string;
-
+export interface HomeBrandsContent {
+  headingLine1: string;
+  headingLine2: string;
+  headingAccent: string;
+  lead: string;
   description: string;
-
   totalLabel: string;
-
-  brands: BrandItem[];
-
+  brands: HomeBrandItem[];
   isActive: boolean;
 }
 
-export interface RecognitionItem {
+export interface HomeRecognitionItem {
   id: string;
-
-  title: string;
-
+  award: string;
   organization: string;
-
-  description: string;
-
+  title: string;
   image: string;
-
-  year: string;
-
-  order: number;
-
   isActive: boolean;
 }
 
-export interface RecognitionsSection {
-  section: "recognitions";
-
-  eyebrow: string;
-
-  headlineLine1: string;
-
-  headlineLine2: string;
-
-  totalLabel: string;
-
-  recognitions: RecognitionItem[];
-
+export interface HomeRecognitionsContent {
+  headingLine1: string;
+  headingLine2: string;
+  lead: string;
+  description: string;
+  recognitions: HomeRecognitionItem[];
   isActive: boolean;
 }
 
-export type HomeSection =
-  | HeroSection
-  | WhatWeDoSection
-  | WhyWttSection
-  | BrandsSection
-  | RecognitionsSection;
+export interface HomeContent {
+  hero: HomeHeroContent;
+  "what-we-do": WhatWeDoContent;
+  "why-wtt": WhyWttContent;
+  brands: HomeBrandsContent;
+  recognitions: HomeRecognitionsContent;
+}

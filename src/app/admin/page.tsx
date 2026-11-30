@@ -1,258 +1,275 @@
+
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  LogOut,
-  UserCircle,
+  ArrowUpRight,
+  Users,
+  FileText,
+  Mail,
+  Menu,
+  House,
+  Info,
+  PanelsTopLeft,
+  Clock3,
+  Settings,
+  ExternalLink,
 } from "lucide-react";
 
-const adminModules = [
+const dashboardCards = [
   {
-    title: "Header Menu",
-    description:
-      "Manage website navigation menus.",
-    href: "/admin/header-menu",
+    title: "Home Page",
+    description: "Manage homepage content, hero and sections.",
+    href: "/admin/home",
+    icon: House,
+    color: "bg-blue-50 text-blue-600",
+  },
+  {
+    title: "About Page",
+    description: "Manage company information and content.",
+    href: "/admin/about",
+    icon: Info,
+    color: "bg-violet-50 text-violet-600",
+  },
+  {
+    title: "Changemakers",
+    description: "Manage team members, profiles and hero.",
+    href: "/admin/changemakers",
+    icon: Users,
+    color: "bg-emerald-50 text-emerald-600",
+  },
+  {
+    title: "Contact Us",
+    description: "Manage contact details and enquiries.",
+    href: "/admin/contact-page",
+    icon: Mail,
+    color: "bg-orange-50 text-orange-600",
+  },
+  {
+    title: "Navigation Menu",
+    description: "Manage website header navigation.",
+    href: "/admin/menus",
+    icon: Menu,
+    color: "bg-pink-50 text-pink-600",
   },
   {
     title: "Footer",
-    description:
-      "Manage footer content, links and social media.",
+    description: "Manage footer content and social links.",
     href: "/admin/footer",
-  },
-  {
-    title: "Showreels",
-    description:
-      "Manage homepage showreel videos.",
-    href: "/admin/showreels",
+    icon: PanelsTopLeft,
+    color: "bg-cyan-50 text-cyan-600",
   },
 ];
 
-export default function AdminDashboard() {
-  const router = useRouter();
-
-  const handleLogout = () => {
-    // Remove login session
-    sessionStorage.removeItem("wtt_admin_logged_in");
-
-    // Redirect to login page
-    router.replace("/admin/login");
-  };
-
+export default function AdminDashboardPage() {
   return (
-    <main className="min-h-screen bg-[#f5f7fa]">
+    <div className="min-h-screen bg-[#f5f7fb] p-5 md:p-8">
+      <div className="mx-auto max-w-[1500px] space-y-8">
 
-      {/* =========================================================
-          HEADER
-      ========================================================= */}
-
-      <header className="border-b border-gray-200 bg-white">
-
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
-
-          {/* LOGO / BRAND */}
-
-          <div className="flex items-center gap-4">
-
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#0976b2]">
-                WTT CMS
-              </p>
-
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-gray-900">
-                Admin Dashboard
-              </h1>
-            </div>
-
+        {/* Page Header */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-semibold text-[#007aff]">
+              WTT GROUP / ADMIN
+            </p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+              Dashboard
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Welcome to your website content management dashboard.
+            </p>
           </div>
 
-          {/* PROFILE + LOGOUT */}
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#007aff] hover:text-[#007aff]"
+          >
+            View Website
+            <ExternalLink size={16} />
+          </Link>
+        </div>
 
-          <div className="flex items-center gap-3">
+        {/* Overview Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-            {/* Profile */}
+          <StatCard
+            title="Website Sections"
+            value="6"
+            description="Available CMS sections"
+            icon={<FileText size={21} />}
+            iconBg="bg-blue-50 text-blue-600"
+          />
 
-            <div className="hidden items-center gap-3 border-r border-gray-200 pr-4 sm:flex">
+          <StatCard
+            title="Changemakers"
+            value="27"
+            description="Seeded team members"
+            icon={<Users size={21} />}
+            iconBg="bg-emerald-50 text-emerald-600"
+          />
 
-              <UserCircle
-                size={34}
-                strokeWidth={1.5}
-                className="text-[#0976b2]"
-              />
-
-              <div className="leading-none">
-
-                <p className="text-sm font-semibold text-gray-900">
-                  Administrator
-                </p>
-
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.15em] text-gray-400">
-                  WTT Admin
-                </p>
-
+          <Link href="/admin/contact-page/enquiries" className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-[#007aff]/40 hover:shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Contact Enquiries</p>
+                <h3 className="mt-3 text-2xl font-bold text-slate-900">Manage</h3>
+                <p className="mt-1 text-xs text-slate-400">View received enquiries</p>
               </div>
-
+              <span className="rounded-xl bg-blue-50 p-3 text-[#007aff]"><Mail size={21} /></span>
             </div>
+          </Link>
 
-            {/* Mobile Profile Icon */}
-
-            <div className="flex h-9 w-9 items-center justify-center sm:hidden">
-
-              <UserCircle
-                size={27}
-                strokeWidth={1.5}
-                className="text-[#0976b2]"
-              />
-
-            </div>
-
-            {/* Logout */}
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="group flex h-10 items-center gap-2 border border-gray-200 bg-white px-4 text-xs font-bold uppercase tracking-[0.12em] text-gray-600 transition-all duration-300 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-            >
-
-              <LogOut
-                size={15}
-                strokeWidth={1.7}
-                className="transition-transform duration-300 group-hover:-translate-x-0.5"
-              />
-
-              <span className="hidden sm:block">
-                Logout
-              </span>
-
-            </button>
-
-          </div>
+          <StatCard
+            title="Navigation"
+            value="Manage"
+            description="Header menu configuration"
+            icon={<Menu size={21} />}
+            iconBg="bg-violet-50 text-violet-600"
+          />
 
         </div>
 
-      </header>
+        {/* Website Management */}
+        <section>
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                Website Management
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Select a section to manage your website content.
+              </p>
+            </div>
+          </div>
 
-      {/* =========================================================
-          MAIN CONTENT
-      ========================================================= */}
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {dashboardCards.map((card) => {
+              const Icon = card.icon;
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-14">
+              return (
+                <Link
+                  key={card.title}
+                  href={card.href}
+                  className="group rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#007aff]/40 hover:shadow-xl hover:shadow-blue-100/50"
+                >
+                  <div className="flex items-start justify-between">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl ${card.color}`}
+                    >
+                      <Icon size={23} />
+                    </div>
 
-        {/* PAGE INTRO */}
+                    <ArrowUpRight
+                      size={20}
+                      className="text-slate-300 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#007aff]"
+                    />
+                  </div>
 
-        <div className="mb-10">
+                  <h3 className="mt-5 text-lg font-bold text-slate-900">
+                    {card.title}
+                  </h3>
 
-          <div className="flex items-center gap-3">
+                  <p className="mt-2 min-h-10 text-sm leading-6 text-slate-500">
+                    {card.description}
+                  </p>
 
-            <span className="h-px w-8 bg-[#0976b2]" />
+                  <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#007aff]">
+                    Manage Section
+                    <ArrowUpRight size={15} />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#0976b2]">
-              Content Management System
+        {/* Bottom Information */}
+        <section className="grid gap-5 lg:grid-cols-2">
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-blue-50 p-3 text-[#007aff]">
+                <Clock3 size={21} />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900">
+                  Content Management
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Manage your website from one place.
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm leading-6 text-slate-500">
+              Update homepage content, company information, Changemakers,
+              contact details, navigation and footer from the admin panel.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <Settings size={21} />
+              </div>
+              <div>
+                <h3 className="font-bold">WTT Administration</h3>
+                <p className="text-xs text-slate-500">
+                  Website management workspace
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm leading-6 text-slate-500">
+              Keep your website content updated and manage all available
+              sections through a single dashboard.
             </p>
 
+            <Link
+              href="/admin/changemakers"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#007aff] px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-600"
+            >
+              Manage Changemakers
+              <ArrowUpRight size={16} />
+            </Link>
           </div>
 
-          <h2 className="mt-4 text-4xl font-black uppercase tracking-[-0.04em] text-gray-900 sm:text-5xl">
-            Manage
-            <span className="text-[#0976b2]">
-              .
-            </span>
-          </h2>
+        </section>
+      </div>
+    </div>
+  );
+}
 
-          <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500">
-            Manage and update the content of your WTT Group
-            website from one central dashboard.
-          </p>
-
+function StatCard({
+  title,
+  value,
+  description,
+  icon,
+  iconBg,
+}: {
+  title: string;
+  value: string;
+  description: string;
+  icon: React.ReactNode;
+  iconBg: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-lg">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-500">{title}</p>
+          <h3 className="mt-3 text-2xl font-bold text-slate-900">
+            {value}
+          </h3>
         </div>
 
-        {/* =========================================================
-            MODULES
-        ========================================================= */}
-
-        <div className="grid gap-5 md:grid-cols-3">
-
-          {adminModules.map((module, index) => (
-
-            <Link
-              key={module.href}
-              href={module.href}
-              className="group relative overflow-hidden border border-gray-200 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:border-[#0976b2]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)]"
-            >
-
-              {/* Background Number */}
-
-              <span className="pointer-events-none absolute -right-3 -top-7 select-none text-[100px] font-black leading-none tracking-[-0.08em] text-gray-100 transition-colors duration-500 group-hover:text-[#0976b2]/[0.06]">
-                0{index + 1}
-              </span>
-
-              {/* Icon */}
-
-              <div className="relative mb-7 flex h-12 w-12 items-center justify-center border border-[#0976b2]/20 bg-[#0976b2]/[0.06] text-[#0976b2] transition-all duration-300 group-hover:border-[#0976b2] group-hover:bg-[#0976b2] group-hover:text-white">
-
-                <ArrowRight
-                  size={19}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-
-              </div>
-
-              {/* Title */}
-
-              <h3 className="relative text-xl font-bold text-gray-900">
-                {module.title}
-              </h3>
-
-              {/* Description */}
-
-              <p className="relative mt-3 text-sm leading-6 text-gray-500">
-                {module.description}
-              </p>
-
-              {/* Manage */}
-
-              <div className="relative mt-7 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0976b2]">
-
-                Manage
-
-                <ArrowRight
-                  size={14}
-                  strokeWidth={1.7}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-
-              </div>
-
-            </Link>
-
-          ))}
-
+        <div className={`rounded-xl p-3 ${iconBg}`}>
+          {icon}
         </div>
-
       </div>
 
-      {/* =========================================================
-          FOOTER
-      ========================================================= */}
-
-      <footer className="border-t border-gray-200 bg-white">
-
-        <div className="mx-auto flex min-h-[56px] max-w-7xl items-center justify-between px-5 sm:px-8">
-
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">
-            © 2026 WTT Group. All rights reserved.
-          </p>
-
-          <p className="hidden text-[9px] font-bold uppercase tracking-[0.2em] text-gray-300 sm:block">
-            Creatively Led — Tech Driven
-          </p>
-
-        </div>
-
-      </footer>
-
-    </main>
+      <p className="mt-3 text-xs text-slate-400">{description}</p>
+    </div>
   );
 }

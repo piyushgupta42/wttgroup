@@ -7,8 +7,12 @@ import ClientsSection from "../components/home/ClientsSection";
 import AwardsSection from "../components/home/AwardsSection";
 import WhatWeDoSection from "../components/home/WhatWeDoSection";
 import SectionSnap from "../components/home/SectionSnap";
+import { getHomePageData } from "../lib/home/get-home-data";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const home = await getHomePageData();
   return (
     <>
       <SectionSnap />
@@ -16,40 +20,35 @@ export default async function HomePage() {
       <main className="w-full max-w-full overflow-x-hidden bg-black">
         <Header />
 
-        <section
-          data-snap-section
-          className="w-full max-w-full overflow-hidden"
-        >
-          <HeroSection />
-        </section>
+        {home.hero.isActive && (
+          <section data-snap-section className="w-full max-w-full overflow-hidden">
+            <HeroSection content={home.hero} />
+          </section>
+        )}
 
-        <section
-          data-snap-section
-          className="w-full max-w-full overflow-hidden"
-        >
-          <WhatWeDoSection />
-        </section>
+        {home["what-we-do"].isActive && (
+          <section data-snap-section className="w-full max-w-full overflow-hidden">
+            <WhatWeDoSection content={home["what-we-do"]} />
+          </section>
+        )}
 
-        <section
-          data-snap-section
-          className="w-full max-w-full overflow-hidden"
-        >
-          <WhyWttSection />
-        </section>
+        {home["why-wtt"].isActive && (
+          <section data-snap-section className="w-full max-w-full overflow-hidden">
+            <WhyWttSection content={home["why-wtt"]} />
+          </section>
+        )}
 
-        <section
-          data-snap-section
-          className="w-full max-w-full overflow-hidden"
-        >
-          <ClientsSection />
-        </section>
+        {home.brands.isActive && (
+          <section data-snap-section className="w-full max-w-full overflow-hidden">
+            <ClientsSection content={home.brands} />
+          </section>
+        )}
 
-        <section
-          data-snap-section
-          className="w-full max-w-full overflow-hidden"
-        >
-          <AwardsSection />
-        </section>
+        {home.recognitions.isActive && (
+          <section data-snap-section className="w-full max-w-full overflow-hidden">
+            <AwardsSection content={home.recognitions} />
+          </section>
+        )}
         <section
           data-snap-section
           className="w-full max-w-full overflow-hidden"

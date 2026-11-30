@@ -20,33 +20,26 @@ import {
   useEffect,
   useRef,
 } from "react";
+import type { HomeBrandsContent } from "../../types/home";
 
 interface Client {
   name: string;
   logo: string;
 }
 
-const clients: Client[] = [
-  { name: "Client One", logo: "/images/clients/client-01.png" },
-  { name: "Client Two", logo: "/images/clients/client-02.png" },
-  { name: "Client Three", logo: "/images/clients/client-03.png" },
-  { name: "Client Four", logo: "/images/clients/client-04.png" },
-  { name: "Client Five", logo: "/images/clients/client-05.png" },
-  { name: "Client Six", logo: "/images/clients/client-06.png" },
-  { name: "Client Seven", logo: "/images/clients/client-07.png" },
-  { name: "Client Eight", logo: "/images/clients/client-08.png" },
-];
 
-export default function ClientsSection() {
+export default function ClientsSection({ content }: { content: HomeBrandsContent }) {
+  const clients = content.brands.filter((brand) => brand.isActive && brand.name && brand.logo);
   const midpoint = Math.ceil(clients.length / 2);
 
   const rowOne = clients.slice(0, midpoint);
   const rowTwo = clients.slice(midpoint);
 
+  if (!content.isActive) return null;
+
   return (
     <section
       id="clients"
-      data-snap-section
       className="
         relative
         flex
@@ -156,12 +149,10 @@ export default function ClientsSection() {
                 uppercase
               "
             >
-              Our Growing
+              {content.headingLine1}
               <br />
-              Circle Of{" "}
-              <span className="text-[#0976b2]">
-                Trust.
-              </span>
+              {content.headingLine2}{" "}
+              <span className="text-[#0976b2]">{content.headingAccent}</span>
             </motion.h2>
           </div>
 
@@ -193,7 +184,7 @@ export default function ClientsSection() {
                 sm:leading-8
               "
             >
-              The brands which walked with us in our journey.
+              {content.lead}
             </p>
 
             {/* Description */}
@@ -209,9 +200,7 @@ export default function ClientsSection() {
                 lg:text-base
               "
             >
-              Each partnership is a shared ambition and an opportunity to do
-              things meaningful. We are proud to work alongside brands that
-              trust us to take their stories out into the world.
+              {content.description}
             </p>
           </motion.div>
         </div>
@@ -274,7 +263,7 @@ export default function ClientsSection() {
               sm:text-sm
             "
           >
-            100+ Brands. 40+ Categories. One Commitment To Impact.
+            {content.totalLabel}
           </p>
         </motion.div>
       </div>

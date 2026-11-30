@@ -1,4 +1,4 @@
-import PrivacyPolicy from "../../../components/privay-policy/PrivacyPolicyPage";
+import PrivacyPolicy from "../../../components/privacy-policy/PrivacyPolicyPage";
 
 export default function Page() {
   return <PrivacyPolicy />;
