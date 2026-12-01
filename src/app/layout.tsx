@@ -52,11 +52,7 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [
-      { url: "/favicon.png", sizes: "any" },
-      { url: "/icon.png", type: "image/png", sizes: "32x32" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+    icon: [{ url: "/favicon.png", sizes: "32x32", type: "image/png" }],
   },
 
   openGraph: {
@@ -67,14 +63,7 @@ export const metadata: Metadata = {
     title: "Walk The Talk | Out-of-Home Advertising Agency",
     description:
       "A method to the madness. Walk The Talk delivers strategic media planning, buying, and execution in the Out-of-Home advertising space.",
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Walk The Talk — Out-of-Home Advertising Agency",
-      },
-    ],
+    images: ["/images/logo.png"],
   },
 
   twitter: {
@@ -82,7 +71,7 @@ export const metadata: Metadata = {
     title: "Walk The Talk | Out-of-Home Advertising Agency",
     description:
       "Strategic media planning, buying, and execution for impactful Out-of-Home advertising campaigns.",
-    images: ["/images/og-image.jpg"],
+    images: ["/images/logo.png"],
   },
 
   robots: {

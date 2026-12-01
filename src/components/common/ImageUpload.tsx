@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import {
   ImagePlus,
@@ -61,7 +62,7 @@ export default function ImageUpload({
 
       if (!response.ok) {
         throw new Error(
-          data?.error ||
+          data?.error || data?.message ||
             "Image upload failed."
         );
       }
@@ -102,24 +103,27 @@ export default function ImageUpload({
     <div>
       {/* Label */}
 
-      <label className="mb-2 block text-[7px] font-bold uppercase tracking-[0.3em] text-white/35">
+      <label className="mb-2 block text-[7px] font-bold uppercase tracking-[0.3em] text-slate-500">
         {label}
       </label>
 
       {/* Image Container */}
 
-      <div className="overflow-hidden border border-white/[0.08] bg-[#05070a]">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
 
         {/* Preview */}
 
         <div
-          className={`relative w-full overflow-hidden bg-white/[0.02] ${aspectClassName}`}
+          className={`relative w-full overflow-hidden bg-slate-50 ${aspectClassName}`}
         >
           {value ? (
             <>
-              <img
+              <Image
                 src={value}
                 alt={label}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                unoptimized={/^https?:\/\//.test(value)}
                 className="absolute inset-0 h-full w-full object-cover"
               />
 
@@ -151,10 +155,10 @@ export default function ImageUpload({
               <ImagePlus
                 size={28}
                 strokeWidth={1}
-                className="text-white/15"
+                className="text-slate-300"
               />
 
-              <p className="mt-3 text-[8px] font-bold uppercase tracking-[0.25em] text-white/20">
+              <p className="mt-3 text-[8px] font-bold uppercase tracking-[0.25em] text-slate-400">
                 No Image
               </p>
             </div>
@@ -163,12 +167,12 @@ export default function ImageUpload({
 
         {/* Upload Button */}
 
-        <div className="border-t border-white/[0.08] p-4">
+        <div className="border-t border-slate-200 p-4">
           <label
-            className={`flex h-11 items-center justify-center gap-2 border border-white/[0.1] bg-white/[0.02] text-[8px] font-bold uppercase tracking-[0.2em] text-white/50 transition ${
+            className={`flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-[8px] font-bold uppercase tracking-[0.2em] text-slate-600 transition ${
               uploading
                 ? "cursor-not-allowed opacity-50"
-                : "cursor-pointer hover:border-[#0976b2] hover:bg-[#0976b2]/5 hover:text-white"
+                : "cursor-pointer hover:border-[#007aff] hover:bg-blue-50 hover:text-[#007aff]"
             }`}
           >
             <Upload size={13} />
@@ -191,7 +195,7 @@ export default function ImageUpload({
 
           {/* Help Text */}
 
-          <p className="mt-3 text-[7px] leading-4 text-white/20">
+          <p className="mt-3 text-[7px] leading-4 text-slate-500">
             {recommendedText}
           </p>
 

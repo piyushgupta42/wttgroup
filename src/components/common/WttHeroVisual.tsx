@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, CircleDot } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export default function WttHeroVisual() {
   return (

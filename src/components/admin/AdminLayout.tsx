@@ -1,75 +1,27 @@
 "use client";
 
-import Link from "next/link";
-import {
-  LayoutDashboard,
-  Menu,
-  PanelBottom,
-  Video,
-  BriefcaseBusiness,
-  Users,
-  Trophy,
-  Settings,
-  LogOut,
-} from "lucide-react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import AdminHeader from "./AdminHeader";
+import AdminSidebar from "./AdminSidebar";
 
-interface AdminLayoutProps {
-  children: ReactNode;
-}
-
-const navigation = [
-  {
-    label: "Dashboard",
-    href: "/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Header Menu",
-    href: "/admin/header-menu",
-    icon: Menu,
-  },
-  {
-    label: "Footer",
-    href: "/admin/footer",
-    icon: PanelBottom,
-  },
-  {
-    label: "Showreels",
-    href: "/admin/showreels",
-    icon: Video,
-  },
-  {
-    label: "Services",
-    href: "/admin/services",
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: "Clients",
-    href: "/admin/clients",
-    icon: Users,
-  },
-  {
-    label: "Awards",
-    href: "/admin/awards",
-    icon: Trophy,
-  },
-  {
-    label: "Site Settings",
-    href: "/admin/settings",
-    icon: Settings,
-  },
-];
-
-export default function AdminLayout({
-  children,
-}: AdminLayoutProps) {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // The login screen has its own focused layout and should not show CMS chrome.
+  if (pathname === "/admin/login") return <>{children}</>;
 
   return (
-    <main className="flex-1 p-0 sm:p-1 lg:p-1">
-            {children}
-          </main>
+    <div className="min-h-screen bg-[#f5f7fb]">
+      <AdminSidebar
+        mobileOpen={mobileNavOpen}
+        onNavigate={() => setMobileNavOpen(false)}
+      />
+      <div className="min-h-screen lg:pl-[280px]">
+        <AdminHeader onMenuClick={() => setMobileNavOpen((open) => !open)} />
+        <main className="min-w-0">{children}</main>
+      </div>
+    </div>
   );
 }

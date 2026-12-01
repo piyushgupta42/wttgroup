@@ -15,7 +15,6 @@ interface WttHeroProps {
   rightContent?: ReactNode;
   visualType?: "visual" | "custom";
 
-  backgroundText?: string;
   scrollTarget?: string;
   ctaLabel?: string;
   footerText?: string;
@@ -33,11 +32,8 @@ export default function WttHero({
   description,
   rightContent,
   visualType = "visual",
-  backgroundText = "OUTDOOR",
   scrollTarget,
-  ctaLabel = "Explore More",
   footerText = "People / Places / Possibility",
-  showCTA = true,
   showScroll = true,
   headingClassName = "",
   contentClassName = "",
@@ -110,7 +106,7 @@ export default function WttHero({
           font-black leading-none
           tracking-[-0.1em] text-white/[0.025]
         ">
-          /* {backgroundText} */ WTT
+          WTT
         </span>
       </div>
 

@@ -21,44 +21,36 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  // =========================================================
-  // HARDCODED LOGIN CREDENTIALS
-  // =========================================================
-
-  const ADMIN_USERNAME = "admin@wttgroup.in";
-  const ADMIN_PASSWORD = "WTT@2026";
-
-  // =========================================================
-  // LOGIN
-  // =========================================================
-
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     setError("");
     setLoading(true);
 
-    // Check username and password
+    try {
+      const response = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: email, password }),
+      });
+      const result = await response.json();
 
-    if (
-      email.trim().toLowerCase() === ADMIN_USERNAME.toLowerCase() &&
-      password === ADMIN_PASSWORD
-    ) {
-      // Save login status
-      sessionStorage.setItem("wtt_admin_logged_in", "true");
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to sign in.");
+      }
 
-      // Redirect to admin dashboard
-      router.push("/admin");
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const safePath = requestedPath &&
+        (requestedPath === "/admin" || requestedPath.startsWith("/admin/")) &&
+        !requestedPath.startsWith("/admin/login")
+        ? requestedPath
+        : "/admin";
 
-      return;
+      router.replace(safePath);
+      router.refresh();
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Unable to sign in.");
+      setLoading(false);
     }
-
-    // Incorrect credentials
-
-    setError("Incorrect username or password");
-    setLoading(false);
   };
 
   return (

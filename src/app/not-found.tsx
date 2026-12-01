@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowUpRight,
   MoveUpRight,
 } from "lucide-react";
 
@@ -199,7 +198,7 @@ export default function NotFound() {
 
                   <p className="mt-3 max-w-lg text-xs leading-6 text-white/45 sm:mt-4 sm:text-sm lg:text-base">
                     Looks like this page took a wrong turn.
-                    Don't worry — every great journey has a
+                    Don&apos;t worry — every great journey has a
                     way back.
                   </p>
 

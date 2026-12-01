@@ -1,60 +1,18 @@
-import { connectDB } from "../../lib/mongodb";
+import "server-only";
+
+import { connectDB } from "../mongodb";
 import HomeSection from "../../models/HomeSection";
-import Service from "../../models/Service";
-import Brand from "../../models/Brand";
-import Recognition from "../../models/Recognition";
-import Leader from "../../models/Leader";
+import { DEFAULT_HOME_CONTENT, mergeHomeContent } from "./home-defaults";
 
-export async function getHomeData() {
-
-  await connectDB();
-
-  const [
-    sections,
-    services,
-    brands,
-    recognitions,
-    leaders,
-  ] = await Promise.all([
-
-    HomeSection.find({
-      enabled: true,
-      status: "published",
-    })
-      .sort({ order: 1 })
-      .lean(),
-
-    Service.find({
-      enabled: true,
-    })
-      .sort({ order: 1 })
-      .lean(),
-
-    Brand.find({
-      enabled: true,
-    })
-      .sort({ order: 1 })
-      .lean(),
-
-    Recognition.find({
-      enabled: true,
-    })
-      .sort({ order: 1 })
-      .lean(),
-
-    Leader.find({
-      enabled: true,
-    })
-      .sort({ order: 1 })
-      .lean(),
-
-  ]);
-
-  return {
-    sections,
-    services,
-    brands,
-    recognitions,
-    leaders,
-  };
+export async function getHomePageData() {
+  try {
+    await connectDB();
+    const saved = await HomeSection.find({}).lean();
+    return mergeHomeContent(
+      Object.fromEntries(saved.map((item) => [item.key, item.content]))
+    );
+  } catch (error) {
+    console.error("Unable to load home page content:", error);
+    return DEFAULT_HOME_CONTENT;
+  }
 }

@@ -14,93 +14,52 @@ import {
   Phone,
 } from "lucide-react";
 
-import {
-  useEffect,
-  useState,
-} from "react";
-
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 export interface Office {
+  id: string;
   wtt: string;
   city: string;
+  country: string;
   address: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   phone?: string;
+  email?: string;
+  mapUrl?: string;
 }
 
-export const offices: Office[] = [
-    {
-      wtt: "WTT",
-      city: "Mumbai",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., 910, Summit Business Park, Behind Guru Nanak Petrol Pump, Off Andheri Kurla Road, Andheri (East), Mumbai - 400093.",
-      lat: 19.1164,
-      lng: 72.8567,
-    },
-    {
-      wtt: "WTT",
-      city: "Delhi",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., 401-402 Thapar House, Yusuf Sarai Community Center, New Delhi - 110049.",
-      lat: 28.5609,
-      lng: 77.2047,
-    },
-    {
-      wtt: "WTT",
-      city: "Bengaluru",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., A/509, Mittal Towers, MG Road, Bengaluru - 560001.",
-      lat: 12.9756,
-      lng: 77.6033,
-    },
-    {
-      wtt: "WTT",
-      city: "Chennai",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., No 11/38, Status Quo Building, Sterling Road, Seetha Nagar, Nungambakkam, Chennai - 600034.",
-      lat: 13.0604,
-      lng: 80.2496,
-    },
-    {
-      wtt: "WTT",
-      city: "Hyderabad",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., 505, No. 6-3-252/2, Sri Ram Nest, Mega City, Irram Manzil Colony, Banjara Hills, Hyderabad - 500082.",
-      lat: 17.4156,
-      lng: 78.4486,
-    },
-    {
-      wtt: "WTT",
-      city: "Kolkata",
-      address:
-        "Walk The Talk Communications Pvt. Ltd., Godrej Waterside, 12th Floor, Tower 2, D-5, DP Block, Sector V, Bidhan Nagar, Kolkata - 700091.",
-      lat: 22.5797,
-      lng: 88.433,
-    },
-
-  ];
-
 interface OfficeMapProps {
-  selectedOffice?: Office;
+  offices: Office[];
+  selectedOffice: Office | null;
+  onSelectOffice: (office: Office | null) => void;
+}
+
+function hasCoordinates(office: Office): boolean {
+  return (
+    typeof office.lat === "number" &&
+    typeof office.lng === "number" &&
+    Number.isFinite(office.lat) &&
+    Number.isFinite(office.lng)
+  );
 }
 
 function MapController({
   selectedOffice,
 }: {
-  selectedOffice?: Office;
+  selectedOffice: Office | null;
 }) {
   const map = useMap();
 
   useEffect(() => {
-    if (!map || !selectedOffice) {
+    if (!map || !selectedOffice || !hasCoordinates(selectedOffice)) {
       return;
     }
 
     map.panTo({
-      lat: selectedOffice.lat,
-      lng: selectedOffice.lng,
+      lat: selectedOffice.lat as number,
+      lng: selectedOffice.lng as number,
     });
 
     map.setZoom(11);
@@ -109,25 +68,39 @@ function MapController({
   return null;
 }
 
-function FitAllOffices() {
+function FitAllOffices({ offices }: { offices: Office[] }) {
   const map = useMap();
 
   useEffect(() => {
-    if (!map) {
+    if (!map) return;
+
+    const officesWithCoordinates = offices.filter(hasCoordinates);
+
+    if (officesWithCoordinates.length === 0) return;
+
+    if (officesWithCoordinates.length === 1) {
+      const office = officesWithCoordinates[0];
+
+      map.setCenter({
+        lat: office.lat as number,
+        lng: office.lng as number,
+      });
+
+      map.setZoom(11);
       return;
     }
 
     const bounds = new google.maps.LatLngBounds();
 
-    offices.forEach((office) => {
+    officesWithCoordinates.forEach((office) => {
       bounds.extend({
-        lat: office.lat,
-        lng: office.lng,
+        lat: office.lat as number,
+        lng: office.lng as number,
       });
     });
 
     map.fitBounds(bounds, 70);
-  }, [map]);
+  }, [map, offices]);
 
   return null;
 }
@@ -143,11 +116,13 @@ function OfficeMarker({
   selected: boolean;
   onClick: () => void;
 }) {
+  if (!hasCoordinates(office)) return null;
+
   return (
     <AdvancedMarker
       position={{
-        lat: office.lat,
-        lng: office.lng,
+        lat: office.lat as number,
+        lng: office.lng as number,
       }}
       onClick={onClick}
       title={`${office.city} WTT Office`}
@@ -157,7 +132,6 @@ function OfficeMarker({
         aria-label={`View ${office.city} office`}
         className="group relative outline-none"
       >
-        {/* Pulse */}
         <motion.span
           animate={{
             scale: selected ? [1, 1.8, 1] : 1,
@@ -170,7 +144,6 @@ function OfficeMarker({
           className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#007aff]"
         />
 
-        {/* Marker */}
         <motion.span
           animate={{
             y: selected ? [0, -4, 0] : 0,
@@ -192,7 +165,6 @@ function OfficeMarker({
             fill={selected ? "white" : "transparent"}
           />
 
-          {/* Number */}
           <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[7px] font-black text-black">
             {index + 1}
           </span>
@@ -203,50 +175,15 @@ function OfficeMarker({
 }
 
 export default function OfficeMap({
-  selectedOffice: externalSelectedOffice,
+  offices,
+  selectedOffice,
+  onSelectOffice,
 }: OfficeMapProps) {
-  const [selectedOffice, setSelectedOffice] =
-    useState<Office | null>(
-      externalSelectedOffice ?? null
-    );
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const mapId =
+    process.env.NEXT_PUBLIC_GOOGLE_MAP_ID || "DEMO_MAP_ID";
 
-  useEffect(() => {
-    if (externalSelectedOffice) {
-      setSelectedOffice(externalSelectedOffice);
-    }
-  }, [externalSelectedOffice]);
-
-  /*
-   * Allows ContactPage city cards to control the map.
-   */
-  useEffect(() => {
-    const handleOfficeSelect = (
-      event: Event
-    ) => {
-      const customEvent =
-        event as CustomEvent<Office>;
-
-      if (customEvent.detail) {
-        setSelectedOffice(customEvent.detail);
-      }
-    };
-
-    window.addEventListener(
-      "wtt-office-select",
-      handleOfficeSelect
-    );
-
-    return () => {
-      window.removeEventListener(
-        "wtt-office-select",
-        handleOfficeSelect
-      );
-    };
-  }, []);
-
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-
-  const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID || "DEMO_MAP_ID";
+  const officesWithCoordinates = offices.filter(hasCoordinates);
 
   if (!apiKey) {
     return (
@@ -261,8 +198,7 @@ export default function OfficeMap({
           </h3>
 
           <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-white/40">
-            Add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-            to your .env.local file.
+            Add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env.local file.
           </p>
         </div>
       </div>
@@ -286,62 +222,41 @@ export default function OfficeMap({
           fullscreenControl={false}
           mapTypeControl={false}
           clickableIcons={false}
-          keyboardShortcuts={true}
+          keyboardShortcuts
           reuseMaps
           style={{
             width: "100%",
             height: "100%",
           }}
         >
-          {/* Initial map positioning */}
-          {!externalSelectedOffice && (
-            <FitAllOffices />
-          )}
+          <FitAllOffices offices={officesWithCoordinates} />
 
-          {/* Selected office controller */}
-          <MapController
-            selectedOffice={
-              selectedOffice ?? undefined
-            }
-          />
+          <MapController selectedOffice={selectedOffice} />
 
-          {/* Markers */}
-          {offices.map((office, index) => (
+          {officesWithCoordinates.map((office, index) => (
             <OfficeMarker
-              key={office.city}
+              key={office.id}
               office={office}
               index={index}
-              selected={
-                selectedOffice?.city ===
-                office.city
-              }
-              onClick={() =>
-                setSelectedOffice(office)
-              }
+              selected={selectedOffice?.id === office.id}
+              onClick={() => onSelectOffice(office)}
             />
           ))}
 
-          {/* Info window */}
-          {selectedOffice && (
+          {selectedOffice && hasCoordinates(selectedOffice) && (
             <InfoWindow
               position={{
-                lat: selectedOffice.lat,
-                lng: selectedOffice.lng,
+                lat: selectedOffice.lat as number,
+                lng: selectedOffice.lng as number,
               }}
-              onCloseClick={() =>
-                setSelectedOffice(null)
-              }
+              onCloseClick={() => onSelectOffice(null)}
               pixelOffset={[0, -10]}
             >
               <div className="min-w-[230px] p-1 text-[#050509]">
                 <div className="mb-3 flex items-start justify-between gap-4">
                   <div>
-                    {/* <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#007aff]">
-                      WTT Office
-                    </p> */}
-
                     <h3 className="mt-1 text-lg font-black">
-                     {selectedOffice.wtt} {selectedOffice.city}
+                      {selectedOffice.wtt} {selectedOffice.city}
                     </h3>
                   </div>
 
@@ -357,9 +272,9 @@ export default function OfficeMap({
                       className="mt-0.5 shrink-0 text-[#007aff]"
                     />
 
-                    <div className="min-w-[230px] p-1 text-[#050509]">
+                    <p className="text-xs leading-5 text-[#050509]">
                       {selectedOffice.address}
-                    </div>
+                    </p>
                   </div>
 
                   {selectedOffice.phone && (
@@ -369,15 +284,21 @@ export default function OfficeMap({
                         className="shrink-0 text-[#007aff]"
                       />
 
-                      <p className="text-xs font-semibold">
+                      <a
+                        href={`tel:${selectedOffice.phone}`}
+                        className="text-xs font-semibold"
+                      >
                         {selectedOffice.phone}
-                      </p>
+                      </a>
                     </div>
                   )}
                 </div>
 
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedOffice.lat},${selectedOffice.lng}`}
+                  href={
+                    selectedOffice.mapUrl ||
+                    `https://www.google.com/maps/dir/?api=1&destination=${selectedOffice.lat},${selectedOffice.lng}`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-[#050509] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#007aff]"
@@ -390,7 +311,8 @@ export default function OfficeMap({
           )}
         </Map>
 
-        {/* Top left map status */}
+        {/* TOP LEFT MAP STATUS */}
+
         <div className="pointer-events-none absolute left-5 top-5 z-10">
           <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#050509]/70 px-3 py-2 backdrop-blur-xl">
             <span className="relative flex h-2 w-2">
@@ -404,33 +326,43 @@ export default function OfficeMap({
           </div>
         </div>
 
-        {/* Bottom map cities */}
-        <div className="absolute bottom-5 left-5 right-5 z-10">
-          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {offices.map((office) => {
-              const active =
-                selectedOffice?.city ===
-                office.city;
+        {/* BOTTOM MAP CITIES */}
 
-              return (
-                <button
-                  key={office.city}
-                  type="button"
-                  onClick={() =>
-                    setSelectedOffice(office)
-                  }
-                  className={`shrink-0 rounded-full border px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] backdrop-blur-xl transition ${
-                    active
-                      ? "border-[#007aff] bg-[#007aff] text-white"
-                      : "border-white/10 bg-[#050509]/70 text-white/50 hover:border-white/30 hover:text-white"
-                  }`}
-                >
-                  {office.city}
-                </button>
-              );
-            })}
-          </div>
+        <div className="absolute bottom-5 left-5 right-5 z-10">
+          {offices.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {offices.map((office) => {
+                const active = selectedOffice?.id === office.id;
+
+                return (
+                  <button
+                    key={office.id}
+                    type="button"
+                    onClick={() => onSelectOffice(office)}
+                    className={`shrink-0 rounded-full border px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] backdrop-blur-xl transition ${
+                      active
+                        ? "border-[#007aff] bg-[#007aff] text-white"
+                        : "border-white/10 bg-[#050509]/70 text-white/50 hover:border-white/30 hover:text-white"
+                    }`}
+                  >
+                    {office.city}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="rounded-full border border-white/10 bg-[#050509]/70 px-4 py-3 text-center text-[10px] text-white/60 backdrop-blur-xl">
+              No active office locations available.
+            </p>
+          )}
         </div>
+
+        {offices.length > 0 && officesWithCoordinates.length === 0 && (
+          <div className="absolute left-5 right-5 top-1/2 z-10 -translate-y-1/2 rounded-xl border border-white/10 bg-[#050509]/80 p-4 text-center text-xs text-white/70 backdrop-blur-xl">
+            Office locations are loaded, but map coordinates have not been
+            configured yet.
+          </div>
+        )}
       </div>
     </APIProvider>
   );

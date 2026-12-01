@@ -697,7 +697,7 @@ export default function ClientsPage() {
               </span>
 
               <h2 className="mt-7 max-w-5xl text-[clamp(3.5rem,8vw,9rem)] font-semibold leading-[0.78] tracking-[-0.08em]">
-                LET'S
+                LET&apos;S
                 <br />
                 TALK<span className="text-white/40">.</span>
               </h2>
