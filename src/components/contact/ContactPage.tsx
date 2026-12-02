@@ -1238,64 +1238,46 @@ export default function ContactPage() {
 
             {/* OFFICE GRID */}
 
-            {orderedOffices.length === 0 ? (
-              <div className="border border-white/25 p-8 text-center text-sm text-white/70">
-                Office locations are currently unavailable.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 border-l border-t border-white/25 lg:grid-cols-3">
-                {orderedOffices.map((office, index) => {
-                  const isActive =
-                    activeOffice?.id === office.id;
+            
+{orderedOffices.length === 0 ? (
+  <div className="border border-white/25 p-8 text-center text-sm text-white/70">
+    Office locations are currently unavailable.
+  </div>
+) : (
+  <div className="grid grid-cols-2 border-l border-t border-white/25 lg:grid-cols-3">
+    {orderedOffices.map((office, index) => {
+      const isActive = activeOffice?.id === office.id;
 
-                  return (
-                    <motion.button
-                      key={office.id}
-                      type="button"
-                      onClick={() => setActiveOffice(office)}
-                      initial={{
-                        opacity: 0,
-                        y: 20,
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        y: 0,
-                      }}
-                      viewport={{
-                        once: true,
-                        amount: 0.15,
-                      }}
-                      transition={{
-                        duration: 0.5,
-                        delay: index * 0.05,
-                      }}
-                      aria-pressed={isActive}
-                      className={`group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6 ${
-                        isActive
-                          ? "bg-[#050509]/30"
-                          : "bg-white/[0.035]"
-                      }`}
-                    >
-                      <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
-                        {office.city}
-                      </h3>
+      return (
+        <motion.button
+          key={office.id}
+          type="button"
+          onClick={() => setActiveOffice(office)}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{
+            duration: 0.5,
+            delay: index * 0.05,
+          }}
+          aria-pressed={isActive}
+          className="group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 bg-white/[0.035] p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6"
+        >
+          <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
+            {office.city}
+          </h3>
 
-                      <p className="mt-2 text-[10px] leading-5 text-white/70 sm:text-xs sm:leading-6">
-                        {office.address}
-                      </p>
+          <p className="mt-2 text-[10px] leading-5 text-white/70 sm:text-xs sm:leading-6">
+            {office.address}
+          </p>
 
-                      <div
-                        className={`absolute bottom-0 left-0 h-1 w-full origin-left bg-white transition-transform duration-300 ${
-                          isActive
-                            ? "scale-x-100"
-                            : "scale-x-0 group-hover:scale-x-100"
-                        }`}
-                      />
-                    </motion.button>
-                  );
-                })}
-              </div>
-            )}
+          <div className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-white transition-transform duration-300 group-hover:scale-x-100" />
+        </motion.button>
+      );
+    })}
+  </div>
+)}
+
 
             {/* OUTLOOK FOOTER */}
 
