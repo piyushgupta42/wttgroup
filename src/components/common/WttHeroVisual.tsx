@@ -84,9 +84,9 @@ export default function WttHeroVisual() {
             <span className="relative z-10 text-[10px] font-bold uppercase tracking-[0.25em] text-white/70">
               Not
               <br />
-              Just Out
+              Just
               <br />
-              There.
+             Out There.
             </span>
 
             <span className="relative z-10 text-4xl font-semibold uppercase leading-[0.85] tracking-[-0.07em]">
@@ -123,7 +123,7 @@ export default function WttHeroVisual() {
       {/* Brand Visibility */}
       <div className="absolute bottom-[18%] right-0 z-30 border border-[#0976b2]/30 bg-[#07142a]/90 p-5 backdrop-blur-xl">
         <div className="mb-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#0976b2]">
-          WTT
+          OOH
         </div>
 
         <div className="text-3xl font-semibold tracking-[-0.06em]">
