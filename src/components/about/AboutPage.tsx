@@ -412,7 +412,7 @@ export default function AboutPage() {
                   <span className="h-px flex-1 bg-white/30" />
                 </div>
 
-                <p className="max-w-[650px] text-[14px] font-medium leading-[1.8] text-white sm:text-base lg:text-[16px]">
+                <p className="mt-2 max-w-[540px] text-xs leading-6 text-white/55 sm:text-sm lg:text-[15px]">
                   {whyWtt.description}
                 </p>
 
