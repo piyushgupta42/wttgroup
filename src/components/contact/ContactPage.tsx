@@ -85,12 +85,12 @@ const cityOrder = [
 
 const fallbackContent = {
   hero: {
-    eyebrow: "CONTACT WTT GROUP",
-    headingLine1: "LET'S",
-    headingLine2: "TALK",
-    headingLine3: "BUSINESS.",
+    eyebrow: "WTT / CONTACT US",
+    headingLine1: "Your Next",
+    headingLine2: "Big Idea",
+    headingLine3: "Starts here.",
     description:
-      "Have a project in mind? Let's create something meaningful together.",
+      "Every great idea starts with a conversation.",
     footerText: "GOOD CONVERSATIONS START HERE.",
     mapLabel: "WTT NETWORK",
     mapDescription: "We are closer than you think.",
@@ -1238,7 +1238,7 @@ export default function ContactPage() {
 
             {/* OFFICE GRID */}
 
-            
+           
 {orderedOffices.length === 0 ? (
   <div className="border border-white/25 p-8 text-center text-sm text-white/70">
     Office locations are currently unavailable.
