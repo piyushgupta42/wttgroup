@@ -852,10 +852,10 @@ export default function ContactPage() {
                 variants={stagger}
               >
                 <motion.div variants={fadeUp}>
-                  <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#0976b2]">
+                  {/* <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#0976b2]">
                     <span className="h-px w-10 bg-[#0976b2]" />
                     {connectEyebrow}
-                  </p>
+                  </p> */}
 
                   <h2 className="wtt-display-title max-w-[800px] text-[clamp(2.8rem,5.5vw,6rem)] leading-[0.95] uppercase">
                     {connectHeadingLine1}
