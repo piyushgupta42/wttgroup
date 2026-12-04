@@ -838,7 +838,7 @@ export default function ContactPage() {
           className="relative flex h-[100svh] min-h-[700px] w-full snap-start snap-always items-center overflow-y-auto bg-[#f2f2ee] px-5 py-8 text-[#050509] sm:px-8 lg:px-12"
         >
           <div className="mx-auto w-full max-w-[1400px]">
-            <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-24">
+            <div className="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-24">
 
               {/* LEFT CONTENT */}
 
