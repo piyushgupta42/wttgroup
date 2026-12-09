@@ -31,6 +31,8 @@ type HeroForm = {
   floatingLabel: string;
   floatingValue: string;
   isActive: boolean;
+  teamMembersTitle: string;
+  teamMembersDescription: string;
 };
 
 const API_URL = "/api/changemakers-page";
@@ -56,6 +58,9 @@ const defaultHero: HeroForm = {
   floatingLabel: "Our Force",
   floatingValue: "ONE",
   isActive: true,
+  teamMembersTitle: "CHANGE MAKERS",
+  teamMembersDescription:
+    "From strategy and creativity to client partnerships and on-ground execution, it takes committed people working together to bring every campaign to life. Meet the team that puts the WTT promise into action, every single day.",
 };
 
 export default function ChangemakersHeroEditor() {
@@ -397,6 +402,27 @@ export default function ChangemakersHeroEditor() {
             label="Floating Card Value"
             value={form.floatingValue}
             onChange={(value) => updateField("floatingValue", value)}
+          />
+        </div>
+      </EditorSection>
+
+      {/* Team Member Change Makers */}
+      <EditorSection
+        number="04"
+        title="CHANGE MAKERS"
+        description="content displayed in the change makers."
+      >
+        <div className="grid gap-5 md:grid-cols-2">
+          <TextField
+            label="Team Members Title"
+            value={form.teamMembersTitle}
+            onChange={(value) => updateField("teamMembersTitle", value)}
+          />
+
+          <TextAreaField
+            label="Team Members Description"
+            value={form.teamMembersDescription}
+            onChange={(value) => updateField("teamMembersDescription", value)}
           />
         </div>
       </EditorSection>
