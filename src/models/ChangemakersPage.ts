@@ -20,6 +20,8 @@ export type ChangemakersHeroData = {
   floatingLabel: string;
   floatingValue: string;
   isActive: boolean;
+  teamMembersTitle?: string;
+  teamMembersDescription?: string;
 };
 
 const ChangemakersPageSchema = new Schema(
@@ -61,6 +63,12 @@ const ChangemakersPageSchema = new Schema(
       floatingLabel: { type: String, default: "Our Force" },
       floatingValue: { type: String, default: "ONE" },
       isActive: { type: Boolean, default: true },
+      teamMembersTitle: { type: String, default: "CHANGE MAKERS" },
+      teamMembersDescription: {
+        type: String,
+        default:
+          "From strategy and creativity to client partnerships and on-ground execution, it takes committed people working together to bring every campaign to life. Meet the team that puts the WTT promise into action, every single day.",
+      },
     },
   },
   {
