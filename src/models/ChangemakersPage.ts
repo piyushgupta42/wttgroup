@@ -63,7 +63,8 @@ const ChangemakersPageSchema = new Schema(
       floatingLabel: { type: String, default: "Our Force" },
       floatingValue: { type: String, default: "ONE" },
       isActive: { type: Boolean, default: true },
-      teamMembersTitle: { type: String, default: "CHANGE MAKERS" },
+      teamMembersTitle1: { type: String, default: "CHANGE" },
+      teamMembersTitle2: { type: String, default: "MAKERS" },
       teamMembersDescription: {
         type: String,
         default:
