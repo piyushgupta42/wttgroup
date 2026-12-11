@@ -245,6 +245,15 @@ export default function OfficeManager() {
 
   return (
     <div className="space-y-7">
+
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">
+          SIX OFFICES
+          ONE OUTLOOK
+          </h2>
+        </div>
+        </div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-blue-50 p-3 text-[#007aff]">
