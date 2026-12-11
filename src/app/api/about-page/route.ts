@@ -1,7 +1,10 @@
 
 import { NextResponse } from "next/server";
-import { connectDB } from "../../../lib/mongodb";
-import AboutPage from "../../../models/AboutPage";
+import { connectDB } from "../../../../lib/mongodb";
+import AboutPage from "../../../../models/AboutPage";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const DEFAULT_ABOUT_PAGE = {
   slug: "about",
@@ -106,12 +109,37 @@ const DEFAULT_ABOUT_PAGE = {
   },
 };
 
-function validateAboutPage(body: Record<string, unknown>) {
-  if (!body || typeof body !== "object") {
+// Check whether a value is a plain object.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+// Safely convert values to strings.
+function safeString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+// Safely convert values to numbers.
+function safeNumber(value: unknown, fallback: number): number {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+// Validate request body.
+function validateAboutPage(body: unknown): string | null {
+  if (!isRecord(body)) {
     return "Invalid request body.";
   }
 
-  if (!body.hero || !body.whyWtt || !body.leadership) {
+  if (
+    !isRecord(body.hero) ||
+    !isRecord(body.whyWtt) ||
+    !isRecord(body.leadership)
+  ) {
     return "Hero, Why WTT and Leadership sections are required.";
   }
 
@@ -119,23 +147,36 @@ function validateAboutPage(body: Record<string, unknown>) {
     return "Principles must be an array.";
   }
 
-  const leadership = body.leadership as Record<string, unknown>;
-  if (!Array.isArray(leadership.leaders)) {
+  if (!Array.isArray(body.leadership.leaders)) {
     return "Leadership members must be an array.";
+  }
+
+  if (!body.principles.every(isRecord)) {
+    return "Each principle must be a valid object.";
+  }
+
+  if (!body.leadership.leaders.every(isRecord)) {
+    return "Each leadership member must be a valid object.";
   }
 
   return null;
 }
 
-// GET: Fetch About page content
+// GET: Fetch About page content.
 export async function GET() {
   try {
     await connectDB();
 
-    let aboutPage = await AboutPage.findOne({ slug: "about" }).lean();
+    const existingPage = await AboutPage.findOne({
+      slug: "about",
+    }).lean();
 
+    let aboutPage = existingPage;
+
+    // Create default content if it does not exist.
     if (!aboutPage) {
-      aboutPage = await AboutPage.create(DEFAULT_ABOUT_PAGE);
+      const createdPage = await AboutPage.create(DEFAULT_ABOUT_PAGE);
+      aboutPage = createdPage.toObject();
     }
 
     return NextResponse.json(
@@ -158,12 +199,24 @@ export async function GET() {
   }
 }
 
-// PUT: Update About page content
+// PUT: Update About page content.
 export async function PUT(request: Request) {
   try {
     await connectDB();
 
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JSON request body.",
+        },
+        { status: 400 }
+      );
+    }
 
     const validationError = validateAboutPage(body);
 
@@ -177,57 +230,59 @@ export async function PUT(request: Request) {
       );
     }
 
+    // Validation ensures these are objects and arrays.
+    const hero = body.hero as Record<string, unknown>;
+    const whyWtt = body.whyWtt as Record<string, unknown>;
+    const leadership = body.leadership as Record<string, unknown>;
+
+    const principles = body.principles as Record<string, unknown>[];
+    const leaders = leadership.leaders as Record<string, unknown>[];
+
     const updatedData = {
       hero: {
-        eyebrow: String(body.hero.eyebrow ?? ""),
-        headingLine1: String(body.hero.headingLine1 ?? ""),
-        headingLine2: String(body.hero.headingLine2 ?? ""),
-        headingLine3: String(body.hero.headingLine3 ?? ""),
-        scrollTarget: String(body.hero.scrollTarget ?? "why-wtt"),
-        footerText: String(body.hero.footerText ?? ""),
-        isActive: body.hero.isActive !== false,
+        eyebrow: safeString(hero.eyebrow),
+        headingLine1: safeString(hero.headingLine1),
+        headingLine2: safeString(hero.headingLine2),
+        headingLine3: safeString(hero.headingLine3),
+        scrollTarget: safeString(hero.scrollTarget, "why-wtt"),
+        footerText: safeString(hero.footerText),
+        isActive: hero.isActive !== false,
       },
 
       whyWtt: {
-        headingLine1: String(body.whyWtt.headingLine1 ?? ""),
-        headingLine2: String(body.whyWtt.headingLine2 ?? ""),
-        headingLine3: String(body.whyWtt.headingLine3 ?? ""),
-        beliefLabel: String(body.whyWtt.beliefLabel ?? ""),
-        description: String(body.whyWtt.description ?? ""),
-        signature: String(body.whyWtt.signature ?? ""),
-        bottomLeft: String(body.whyWtt.bottomLeft ?? ""),
-        bottomRight: String(body.whyWtt.bottomRight ?? ""),
-        isActive: body.whyWtt.isActive !== false,
+        headingLine1: safeString(whyWtt.headingLine1),
+        headingLine2: safeString(whyWtt.headingLine2),
+        headingLine3: safeString(whyWtt.headingLine3),
+        beliefLabel: safeString(whyWtt.beliefLabel),
+        description: safeString(whyWtt.description),
+        signature: safeString(whyWtt.signature),
+        bottomLeft: safeString(whyWtt.bottomLeft),
+        bottomRight: safeString(whyWtt.bottomRight),
+        isActive: whyWtt.isActive !== false,
       },
 
-      principles: body.principles.map(
-        (item: Record<string, unknown>, index: number) => ({
-          number: String(item.number ?? ""),
-          title: String(item.title ?? ""),
-          description: String(item.description ?? ""),
-          displayOrder: Number(item.displayOrder ?? index + 1),
-          isActive: item.isActive !== false,
-        })
-      ),
+      principles: principles.map((item, index) => ({
+        number: safeString(item.number),
+        title: safeString(item.title),
+        description: safeString(item.description),
+        displayOrder: safeNumber(item.displayOrder, index + 1),
+        isActive: item.isActive !== false,
+      })),
 
       leadership: {
-        headingLine1: String(body.leadership.headingLine1 ?? ""),
-        headingLine2: String(body.leadership.headingLine2 ?? ""),
-        description: String(body.leadership.description ?? ""),
-        closingStatement: String(
-          body.leadership.closingStatement ?? ""
-        ),
-        isActive: body.leadership.isActive !== false,
+        headingLine1: safeString(leadership.headingLine1),
+        headingLine2: safeString(leadership.headingLine2),
+        description: safeString(leadership.description),
+        closingStatement: safeString(leadership.closingStatement),
+        isActive: leadership.isActive !== false,
 
-        leaders: body.leadership.leaders.map(
-          (leader: Record<string, unknown>, index: number) => ({
-            name: String(leader.name ?? ""),
-            image: String(leader.image ?? ""),
-            linkedinUrl: String(leader.linkedinUrl ?? ""),
-            displayOrder: Number(leader.displayOrder ?? index + 1),
-            isActive: leader.isActive !== false,
-          })
-        ),
+        leaders: leaders.map((leader, index) => ({
+          name: safeString(leader.name),
+          image: safeString(leader.image),
+          linkedinUrl: safeString(leader.linkedinUrl),
+          displayOrder: safeNumber(leader.displayOrder, index + 1),
+          isActive: leader.isActive !== false,
+        })),
       },
     };
 
@@ -235,7 +290,9 @@ export async function PUT(request: Request) {
       { slug: "about" },
       {
         $set: updatedData,
-        $setOnInsert: { slug: "about" },
+        $setOnInsert: {
+          slug: "about",
+        },
       },
       {
         new: true,
