@@ -527,7 +527,7 @@ export default function AboutPage() {
               </div>
 
               <div className="border-l border-[#0976b2]/40 pl-5 sm:pl-7 lg:col-span-4">
-                <p className="text-base font-medium leading-7 text-white/90 sm:text-lg">
+                <p className="mt-2 max-w-[540px] text-xs leading-6 text-white/55 sm:text-sm lg:text-[15px]">
                   {leadership.description}
                 </p>
               </div>

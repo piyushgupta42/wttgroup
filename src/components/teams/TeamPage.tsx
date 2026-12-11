@@ -41,6 +41,9 @@ type ChangemakersHero = {
   floatingLabel: string;
   floatingValue: string;
   isActive: boolean;
+  teamMembersTitle1: string;
+  teamMembersTitle2: string;
+  teamMembersDescription: string;
 };
 
 /* ============================================================
@@ -106,6 +109,10 @@ const DEFAULT_HERO: ChangemakersHero = {
   floatingLabel: "Our Force",
   floatingValue: "ONE",
   isActive: true,
+  teamMembersTitle1: "CHANGE",
+  teamMembersTitle2: "MAKERS",
+  teamMembersDescription:
+    "From strategy and creativity to client partnerships and on-ground execution, it takes committed people working together to bring every campaign to life. Meet the team that puts the WTT promise into action, every single day.",
 };
 
 /* ============================================================
@@ -494,21 +501,18 @@ export default function TeamPage() {
             <div>
               <h2 className="wtt-display-title uppercase">
                 <span className="text-black/15">
-                  CHANGE
+                  {hero.teamMembersTitle1}
                 </span>
 
                 <span className="block text-[#0976b2]">
-                  MAKERS
+                  {hero.teamMembersTitle2}
                 </span>
               </h2>
             </div>
 
             <div className="max-w-md">
               <p className="text-base font-normal leading-relaxed text-black/50 sm:text-lg">
-                From strategy and creativity to client partnerships and
-                on-ground execution, it takes committed people working together
-                to bring every campaign to life. Meet the team that puts the WTT
-                promise into action, every single day.
+                {hero.teamMembersDescription}
               </p>
             </div>
           </div>

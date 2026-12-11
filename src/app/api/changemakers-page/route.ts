@@ -27,6 +27,10 @@ const DEFAULT_HERO = {
   floatingLabel: "Our Force",
   floatingValue: "ONE",
   isActive: true,
+  teamMembersTitle1: "CHANGE",
+  teamMembersTitle2: "MAKERS",
+  teamMembersDescription:
+    "From strategy and creativity to client partnerships and on-ground execution, it takes committed people working together to bring every campaign to life. Meet the team that puts the WTT promise into action, every single day.",
 };
 
 const STRING_FIELDS = [
@@ -48,6 +52,9 @@ const STRING_FIELDS = [
   "cardFooter",
   "floatingLabel",
   "floatingValue",
+  "teamMembersTitle1",
+  "teamMembersTitle2",
+  "teamMembersDescription"
 ] as const;
 
 function jsonError(message: string, status: number) {

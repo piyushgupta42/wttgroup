@@ -85,12 +85,12 @@ const cityOrder = [
 
 const fallbackContent = {
   hero: {
-    eyebrow: "CONTACT WTT GROUP",
-    headingLine1: "LET'S",
-    headingLine2: "TALK",
-    headingLine3: "BUSINESS.",
+    eyebrow: "WTT / CONTACT US",
+    headingLine1: "Your Next",
+    headingLine2: "Big Idea",
+    headingLine3: "Starts here.",
     description:
-      "Have a project in mind? Let's create something meaningful together.",
+      "Every great idea starts with a conversation.",
     footerText: "GOOD CONVERSATIONS START HERE.",
     mapLabel: "WTT NETWORK",
     mapDescription: "We are closer than you think.",
@@ -838,7 +838,7 @@ export default function ContactPage() {
           className="relative flex h-[100svh] min-h-[700px] w-full snap-start snap-always items-center overflow-y-auto bg-[#f2f2ee] px-5 py-8 text-[#050509] sm:px-8 lg:px-12"
         >
           <div className="mx-auto w-full max-w-[1400px]">
-            <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-24">
+            <div className="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-24">
 
               {/* LEFT CONTENT */}
 
@@ -852,10 +852,10 @@ export default function ContactPage() {
                 variants={stagger}
               >
                 <motion.div variants={fadeUp}>
-                  <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#0976b2]">
+                  {/* <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#0976b2]">
                     <span className="h-px w-10 bg-[#0976b2]" />
                     {connectEyebrow}
-                  </p>
+                  </p> */}
 
                   <h2 className="wtt-display-title max-w-[800px] text-[clamp(2.8rem,5.5vw,6rem)] leading-[0.95] uppercase">
                     {connectHeadingLine1}
@@ -1238,64 +1238,46 @@ export default function ContactPage() {
 
             {/* OFFICE GRID */}
 
-            {orderedOffices.length === 0 ? (
-              <div className="border border-white/25 p-8 text-center text-sm text-white/70">
-                Office locations are currently unavailable.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 border-l border-t border-white/25 lg:grid-cols-3">
-                {orderedOffices.map((office, index) => {
-                  const isActive =
-                    activeOffice?.id === office.id;
+           
+{orderedOffices.length === 0 ? (
+  <div className="border border-white/25 p-8 text-center text-sm text-white/70">
+    Office locations are currently unavailable.
+  </div>
+) : (
+  <div className="grid grid-cols-2 border-l border-t border-white/25 lg:grid-cols-3">
+    {orderedOffices.map((office, index) => {
+      const isActive = activeOffice?.id === office.id;
 
-                  return (
-                    <motion.button
-                      key={office.id}
-                      type="button"
-                      onClick={() => setActiveOffice(office)}
-                      initial={{
-                        opacity: 0,
-                        y: 20,
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        y: 0,
-                      }}
-                      viewport={{
-                        once: true,
-                        amount: 0.15,
-                      }}
-                      transition={{
-                        duration: 0.5,
-                        delay: index * 0.05,
-                      }}
-                      aria-pressed={isActive}
-                      className={`group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6 ${
-                        isActive
-                          ? "bg-[#050509]/30"
-                          : "bg-white/[0.035]"
-                      }`}
-                    >
-                      <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
-                        {office.city}
-                      </h3>
+      return (
+        <motion.button
+          key={office.id}
+          type="button"
+          onClick={() => setActiveOffice(office)}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{
+            duration: 0.5,
+            delay: index * 0.05,
+          }}
+          aria-pressed={isActive}
+          className="group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 bg-white/[0.035] p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6"
+        >
+          <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
+            {office.city}
+          </h3>
 
-                      <p className="mt-2 text-[10px] leading-5 text-white/70 sm:text-xs sm:leading-6">
-                        {office.address}
-                      </p>
+          <p className="mt-2 text-[10px] leading-5 text-white/70 sm:text-xs sm:leading-6">
+            {office.address}
+          </p>
 
-                      <div
-                        className={`absolute bottom-0 left-0 h-1 w-full origin-left bg-white transition-transform duration-300 ${
-                          isActive
-                            ? "scale-x-100"
-                            : "scale-x-0 group-hover:scale-x-100"
-                        }`}
-                      />
-                    </motion.button>
-                  );
-                })}
-              </div>
-            )}
+          <div className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-white transition-transform duration-300 group-hover:scale-x-100" />
+        </motion.button>
+      );
+    })}
+  </div>
+)}
+
 
             {/* OUTLOOK FOOTER */}
 

@@ -71,7 +71,7 @@ export default function ClientsSection({ content }: { content: HomeBrandsContent
             text-black/[0.025]
           "
         >
-          TRUST
+          CLIENT
         </div>
 
         {/* Blue glow */}

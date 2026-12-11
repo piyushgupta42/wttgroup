@@ -31,7 +31,8 @@ type HeroForm = {
   floatingLabel: string;
   floatingValue: string;
   isActive: boolean;
-  teamMembersTitle: string;
+  teamMembersTitle1: string;
+  teamMembersTitle2: string;
   teamMembersDescription: string;
 };
 
@@ -58,7 +59,8 @@ const defaultHero: HeroForm = {
   floatingLabel: "Our Force",
   floatingValue: "ONE",
   isActive: true,
-  teamMembersTitle: "CHANGE MAKERS",
+  teamMembersTitle1: "CHANGE",
+  teamMembersTitle2: "MAKERS",
   teamMembersDescription:
     "From strategy and creativity to client partnerships and on-ground execution, it takes committed people working together to bring every campaign to life. Meet the team that puts the WTT promise into action, every single day.",
 };
@@ -415,8 +417,13 @@ export default function ChangemakersHeroEditor() {
         <div className="grid gap-5 md:grid-cols-2">
           <TextField
             label="Team Members Title"
-            value={form.teamMembersTitle}
-            onChange={(value) => updateField("teamMembersTitle", value)}
+            value={form.teamMembersTitle1}
+            onChange={(value) => updateField("teamMembersTitle1", value)}
+          />
+          <TextField
+            label="Team Members Title"
+            value={form.teamMembersTitle2}
+            onChange={(value) => updateField("teamMembersTitle2", value)}
           />
 
           <TextAreaField
