@@ -1,5 +1,5 @@
 
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
   readBoundedFormData,
   RequestBodyTooLargeError,
@@ -28,7 +28,7 @@ function getCloudinaryConfig() {
 
   if (!cloudName || !apiKey || !apiSecret) {
     throw new ImageUploadError(
-      "Image storage is not configured on the server.",
+      "Cloudinary is not configured correctly on the server.",
       503
     );
   }
@@ -36,28 +36,34 @@ function getCloudinaryConfig() {
   return { cloudName, apiKey, apiSecret };
 }
 
-function validateImage(buffer: Buffer, extension: string) {
-  const isJpeg =
-    extension === "jpg" &&
-    buffer.length >= 3 &&
-    buffer[0] === 0xff &&
-    buffer[1] === 0xd8 &&
-    buffer[2] === 0xff;
-
-  const isPng =
-    extension === "png" &&
-    buffer.length >= 8 &&
-    buffer.subarray(0, 8).equals(
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+function isValidImage(buffer: Buffer, extension: string) {
+  if (extension === "jpg") {
+    return (
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
     );
+  }
 
-  const isWebp =
-    extension === "webp" &&
-    buffer.length >= 12 &&
-    buffer.toString("ascii", 0, 4) === "RIFF" &&
-    buffer.toString("ascii", 8, 12) === "WEBP";
+  if (extension === "png") {
+    return (
+      buffer.length >= 8 &&
+      buffer.subarray(0, 8).equals(
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+      )
+    );
+  }
 
-  return isJpeg || isPng || isWebp;
+  if (extension === "webp") {
+    return (
+      buffer.length >= 12 &&
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WEBP"
+    );
+  }
+
+  return false;
 }
 
 export async function saveUploadedImage(
@@ -82,9 +88,7 @@ export async function saveUploadedImage(
       );
     }
 
-    throw new ImageUploadError(
-      "Invalid image upload request."
-    );
+    throw new ImageUploadError("Invalid image upload request.");
   }
 
   const file = formData.get("file");
@@ -121,7 +125,7 @@ export async function saveUploadedImage(
 
   const buffer = Buffer.from(await file.arrayBuffer());
 
-  if (!validateImage(buffer, extension)) {
+  if (!isValidImage(buffer, extension)) {
     throw new ImageUploadError(
       "The uploaded file is not a valid image.",
       415
@@ -132,26 +136,16 @@ export async function saveUploadedImage(
     getCloudinaryConfig();
 
   const filename = randomUUID();
-  const timestamp = Math.floor(Date.now() / 1000);
-
-  const signatureString =
-    `folder=${folder}` +
-    `&public_id=${filename}` +
-    `&timestamp=${timestamp}` +
-    apiSecret;
-
-  const signature = createHash("sha1")
-    .update(signatureString)
-    .digest("hex");
 
   const uploadData = new FormData();
 
   uploadData.append("file", file, `${filename}.${extension}`);
-  uploadData.append("api_key", apiKey);
-  uploadData.append("timestamp", String(timestamp));
   uploadData.append("folder", folder);
   uploadData.append("public_id", filename);
-  uploadData.append("signature", signature);
+
+  const credentials = Buffer
+    .from(`${apiKey}:${apiSecret}`)
+    .toString("base64");
 
   let response: Response;
 
@@ -160,6 +154,9 @@ export async function saveUploadedImage(
       `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
       {
         method: "POST",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+        },
         body: uploadData,
         signal: AbortSignal.timeout(30000),
       }
@@ -168,7 +165,7 @@ export async function saveUploadedImage(
     console.error("Cloudinary connection error:", error);
 
     throw new ImageUploadError(
-      "Unable to connect to image storage. Please try again.",
+      "Unable to connect to image storage.",
       502
     );
   }
@@ -178,14 +175,16 @@ export async function saveUploadedImage(
   let result: {
     secure_url?: string;
     public_id?: string;
-    error?: { message?: string };
+    error?: {
+      message?: string;
+    };
   };
 
   try {
     result = JSON.parse(responseText);
   } catch {
     console.error(
-      "Cloudinary returned an invalid response:",
+      "Cloudinary returned invalid response:",
       response.status
     );
 
@@ -199,8 +198,15 @@ export async function saveUploadedImage(
     console.error(
       "Cloudinary upload failed:",
       response.status,
-      result.error?.message
+      result.error?.message || "Unknown Cloudinary error"
     );
+
+    if (response.status === 401) {
+      throw new ImageUploadError(
+        "Cloudinary authentication failed. Check your API credentials.",
+        503
+      );
+    }
 
     throw new ImageUploadError(
       "Image upload failed. Please try again.",
