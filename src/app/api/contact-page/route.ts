@@ -46,6 +46,10 @@ const defaultContactPage = {
     submitButtonText: "SEND ENQUIRY",
     successMessage: "Thank you for contacting WTT Group!",
     isActive: true,
+  sixOfficesHeadingLine1: "SIX OFFICES.",
+  sixOfficesHeadingLine2: "ONE OUTLOOK.",
+  sixOfficesDescription:"Connected across cities, united by one vision.",
+  ctaText:"DROP IN FOR A COFFEE.",
   },
 
   outlook: {
@@ -161,12 +165,34 @@ export async function PUT(request: NextRequest) {
     const updateData: Record<string, unknown> = {};
 
     // Accept only supported Contact Page sections.
+    // for (const section of allowedSections) {
+    //   if (body[section] !== undefined) {
+    //     if (
+    //       body[section] === null ||
+    //       typeof body[section] !== "object" ||
+    //       Array.isArray(body[section])
+    //     ) {
+    //       return NextResponse.json(
+    //         {
+    //           success: false,
+    //           message: `Invalid ${section} section data.`,
+    //         },
+    //         { status: 400 }
+    //       );
+    //     }
+
+    //     updateData[section] = body[section];
+    //   }
+    // }
+
     for (const section of allowedSections) {
-      if (body[section] !== undefined) {
+      const sectionData = body[section];
+    
+      if (sectionData !== undefined) {
         if (
-          body[section] === null ||
-          typeof body[section] !== "object" ||
-          Array.isArray(body[section])
+          sectionData === null ||
+          typeof sectionData !== "object" ||
+          Array.isArray(sectionData)
         ) {
           return NextResponse.json(
             {
@@ -176,11 +202,12 @@ export async function PUT(request: NextRequest) {
             { status: 400 }
           );
         }
-
-        updateData[section] = body[section];
+    
+        for (const [key, value] of Object.entries(sectionData)) {
+          updateData[`${section}.${key}`] = value;
+        }
       }
     }
-
     if (body.isPublished !== undefined) {
       if (typeof body.isPublished !== "boolean") {
         return NextResponse.json(
@@ -232,11 +259,14 @@ export async function PUT(request: NextRequest) {
     );
   } catch (error) {
     console.error("UPDATE CONTACT PAGE ERROR:", error);
-
+  
     return NextResponse.json(
       {
         success: false,
-        message: "Unable to update Contact Page content.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unknown server error",
       },
       { status: 500 }
     );
