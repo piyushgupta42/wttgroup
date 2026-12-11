@@ -116,22 +116,18 @@ const fallbackContent = {
     submitButtonText: "SEND ENQUIRY",
     successMessage: "Thank you for contacting WTT Group!",
 
-    // These form labels and placeholders are currently
-    // frontend defaults; they are not in the MongoDB schema.
     nameLabel: "Your name",
     mobileLabel: "Mobile number",
     messageLabel: "Tell us about it",
     namePlaceholder: "Enter your name",
     mobilePlaceholder: "+91 98765 43210",
     messagePlaceholder: "What are we creating together?",
-  },
 
-  outlook: {
-    headingLine1: "SIX OFFICES.",
-    headingLine2: "ONE OUTLOOK.",
-    description:
+    sixOfficesHeadingLine1: "SIX OFFICES",
+    sixOfficesHeadingLine2: "ONE OUTLOOK",
+    sixOfficesDescription:
       "North or South, East or West, our teams work across culture, creativity, technology and experiences. One Network. Six Offices. Countless Possibilities.",
-    footerText: "ONE NETWORK. SIX OFFICES. ENDLESS POSSIBILITIES.",
+    ctaText: "DROP IN FOR A COFFEE",
   },
 };
 
@@ -307,9 +303,7 @@ export default function ContactPage() {
           }),
         ]);
 
-      /* -------------------------------------
-         CONTACT PAGE RESPONSE
-      ------------------------------------- */
+      /* CONTACT PAGE RESPONSE */
 
       const pageResult =
         await readApiResponse<ContactPageData>(pageResponse);
@@ -324,7 +318,6 @@ export default function ContactPage() {
         setPageContent(null);
 
         if (pageResponse.status === 404) {
-          // The API returns 404 when the page is unpublished.
           setIsUnpublished(true);
         } else {
           setPageError(
@@ -334,9 +327,7 @@ export default function ContactPage() {
         }
       }
 
-      /* -------------------------------------
-         OFFICES RESPONSE
-      ------------------------------------- */
+      /* OFFICES RESPONSE */
 
       try {
         const officesResult =
@@ -409,7 +400,7 @@ export default function ContactPage() {
   ----------------------------------------- */
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- This effect intentionally syncs fetched or updated server data.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional initial data loading.
     void loadContactPage();
   }, [loadContactPage]);
 
@@ -508,7 +499,6 @@ export default function ContactPage() {
     fallbackContent.hero.headingLine2
   );
 
-  // Correct database field: headingLine3
   const heroLine3 = readText(
     hero,
     ["headingLine3"],
@@ -582,7 +572,7 @@ export default function ContactPage() {
   const networkDescription = readText(
     connect,
     ["networkDescription"],
-    `${orderedOffices.length || 6} offices across India`
+    fallbackContent.connect.networkDescription
   );
 
   const connectEmailLabel = readText(
@@ -609,21 +599,18 @@ export default function ContactPage() {
     fallbackContent.connect.formEyebrow
   );
 
-  // Correct database field: formHeading
   const formHeading = readText(
     connect,
     ["formHeading"],
     fallbackContent.connect.formHeading
   );
 
-  // Correct database field: formDescription
   const formDescription = readText(
     connect,
     ["formDescription"],
     fallbackContent.connect.formDescription
   );
 
-  // Correct database field: submitButtonText
   const submitButtonText = readText(
     connect,
     ["submitButtonText"],
@@ -677,32 +664,32 @@ export default function ContactPage() {
   );
 
   /* -----------------------------------------
-     OUTLOOK CONTENT MAPPING
+     SIX OFFICES CONTENT MAPPING
+     These fields come from the Connect section.
   ----------------------------------------- */
 
-  // Correct database fields: headingLine1 / headingLine2
-  const outlookHeadingLine1 = readText(
-    outlook,
-    ["headingLine1"],
-    fallbackContent.outlook.headingLine1
+  const sixOfficesHeadingLine1 = readText(
+    connect,
+    ["sixOfficesHeadingLine1"],
+    fallbackContent.connect.sixOfficesHeadingLine1
   );
 
-  const outlookHeadingLine2 = readText(
-    outlook,
-    ["headingLine2"],
-    fallbackContent.outlook.headingLine2
+  const sixOfficesHeadingLine2 = readText(
+    connect,
+    ["sixOfficesHeadingLine2"],
+    fallbackContent.connect.sixOfficesHeadingLine2
   );
 
-  const outlookDescription = readText(
-    outlook,
-    ["description"],
-    fallbackContent.outlook.description
+  const sixOfficesDescription = readText(
+    connect,
+    ["sixOfficesDescription"],
+    fallbackContent.connect.sixOfficesDescription
   );
 
-  const outlookFooter = readText(
-    outlook,
-    ["footerText"],
-    fallbackContent.outlook.footerText
+  const sixOfficesCtaText = readText(
+    connect,
+    ["ctaText"],
+    fallbackContent.connect.ctaText
   );
 
   /* -----------------------------------------
@@ -767,9 +754,7 @@ export default function ContactPage() {
         </div>
       )}
 
-      {/* -------------------------------------
-          SECTION 01 — CONTACT HERO
-      ------------------------------------- */}
+      {/* SECTION 01 — CONTACT HERO */}
 
       {heroIsActive && (
         <section
@@ -827,9 +812,7 @@ export default function ContactPage() {
         </section>
       )}
 
-      {/* -------------------------------------
-          SECTION 02 — LET'S CONNECT
-      ------------------------------------- */}
+      {/* SECTION 02 — LET'S CONNECT */}
 
       {connectIsActive && (
         <section
@@ -897,7 +880,8 @@ export default function ContactPage() {
                       </p>
 
                       <p className="mt-1 max-w-sm text-xs leading-5 text-black/45">
-                        {networkDescription || orderedOffices.map((office) => office.city).join(" · ") ||
+                        {networkDescription ||
+                          orderedOffices.map((office) => office.city).join(" · ") ||
                           "Mumbai · Delhi · Bengaluru · Chennai · Hyderabad · Kolkata"}
                       </p>
                     </div>
@@ -974,8 +958,6 @@ export default function ContactPage() {
                   {/* FORM FIELDS */}
 
                   <div className="space-y-5 sm:space-y-6">
-                    {/* NAME */}
-
                     <div>
                       <label
                         htmlFor="name"
@@ -996,8 +978,6 @@ export default function ContactPage() {
                         className="w-full border-b border-black/15 bg-transparent px-0 py-2.5 text-sm outline-none transition placeholder:text-black/25 focus:border-[#0976b2]"
                       />
                     </div>
-
-                    {/* MOBILE */}
 
                     <div>
                       <label
@@ -1021,8 +1001,6 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    {/* EMAIL ADDRESS */}
-
                     <div>
                       <label
                         htmlFor="enquiry-email"
@@ -1041,8 +1019,6 @@ export default function ContactPage() {
                         className="w-full border-b border-black/15 bg-transparent px-0 py-2.5 text-sm outline-none transition placeholder:text-black/25 focus:border-[#0976b2]"
                       />
                     </div>
-
-                    {/* MESSAGE */}
 
                     <div>
                       <label
@@ -1156,9 +1132,7 @@ export default function ContactPage() {
         </section>
       )}
 
-      {/* -------------------------------------
-          SECTION 03 — SIX OFFICES / ONE OUTLOOK
-      ------------------------------------- */}
+      {/* SECTION 03 — SIX OFFICES / ONE OUTLOOK */}
 
       {outlookIsActive && (
         <section
@@ -1177,7 +1151,7 @@ export default function ContactPage() {
           </div>
 
           <div className="relative z-10 mx-auto w-full max-w-[1400px]">
-            {/* OUTLOOK HEADER */}
+            {/* SIX OFFICES HEADER */}
 
             <div className="mb-7 grid gap-4 lg:mb-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
               <motion.h2
@@ -1197,12 +1171,12 @@ export default function ContactPage() {
                 }}
                 className="wtt-display-title max-w-[900px] text-[clamp(2.5rem,5.5vw,6rem)] leading-[0.95] uppercase text-white"
               >
-                {outlookHeadingLine1}
+                {sixOfficesHeadingLine1}
 
                 <br />
 
                 <span className="text-white/40">
-                  {outlookHeadingLine2}
+                  {sixOfficesHeadingLine2}
                 </span>
               </motion.h2>
 
@@ -1223,14 +1197,14 @@ export default function ContactPage() {
                 }}
               >
                 <p className="max-w-md text-xs leading-6 text-white/80 sm:text-sm sm:leading-7">
-                  {outlookDescription}
+                  {sixOfficesDescription}
                 </p>
 
                 <div className="mt-4 flex items-center gap-3">
                   <span className="h-px w-10 bg-white/60" />
 
                   <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white sm:text-[10px]">
-                    DROP IN FOR A COFFEE
+                    {sixOfficesCtaText}
                   </span>
                 </div>
               </motion.div>
@@ -1270,11 +1244,7 @@ export default function ContactPage() {
                         delay: index * 0.05,
                       }}
                       aria-pressed={isActive}
-                      className={`group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6 ${
-                        isActive
-                          ? "bg-[#050509]/30"
-                          : "bg-white/[0.035]"
-                      }`}
+                      className={`group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6 `}
                     >
                       <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
                         {office.city}
@@ -1297,11 +1267,11 @@ export default function ContactPage() {
               </div>
             )}
 
-            {/* OUTLOOK FOOTER */}
+            {/* SIX OFFICES FOOTER */}
 
             <div className="mt-5 flex flex-col justify-between gap-3 border-t border-white/25 pt-4 sm:flex-row sm:items-center">
               <p className="text-[9px] font-semibold uppercase tracking-[0.15em] sm:text-[10px] sm:tracking-[0.2em]">
-                {outlookFooter}
+                {sixOfficesCtaText}
               </p>
             </div>
           </div>
