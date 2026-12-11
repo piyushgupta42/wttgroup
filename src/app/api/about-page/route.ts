@@ -1,7 +1,7 @@
 
 import { NextResponse } from "next/server";
-import { connectDB } from "../../../../lib/mongodb";
-import AboutPage from "../../../../models/AboutPage";
+import { connectDB } from "../../../lib/mongodb";
+import AboutPage from "../../../models/AboutPage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
