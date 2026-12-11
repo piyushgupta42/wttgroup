@@ -455,6 +455,23 @@ export default function AboutAdminPage() {
   };
 
   /* ------------------------------------------------------------------------ */
+  /* Cloudinary URL Validation                                                */
+  /* ------------------------------------------------------------------------ */
+
+  const isValidCloudinaryUrl = (url: string): boolean => {
+    try {
+      const parsedUrl = new URL(url);
+
+      return (
+        parsedUrl.protocol === "https:" &&
+        parsedUrl.hostname === "res.cloudinary.com"
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  /* ------------------------------------------------------------------------ */
   /* Leadership Image Upload                                                  */
   /* ------------------------------------------------------------------------ */
 
@@ -501,7 +518,18 @@ export default function AboutAdminPage() {
         );
       }
 
-      updateLeader(index, "image", result.data.imageUrl);
+      const cloudinaryUrl = result.data.imageUrl;
+
+      if (
+        typeof cloudinaryUrl !== "string" ||
+        !isValidCloudinaryUrl(cloudinaryUrl)
+      ) {
+        throw new Error(
+          "Upload API did not return a valid Cloudinary image URL."
+        );
+      }
+
+      updateLeader(index, "image", cloudinaryUrl);
 
       setImageInfo((previous) => ({
         ...previous,
@@ -511,7 +539,9 @@ export default function AboutAdminPage() {
         },
       }));
 
-      setSuccess("Leadership image uploaded successfully.");
+      setSuccess(
+        "Leadership image uploaded to Cloudinary successfully. Click Save Changes to update MongoDB."
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Image upload failed."
@@ -619,7 +649,7 @@ export default function AboutAdminPage() {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Page UI                                                                   */
+  /* Page UI                                                                  */
   /* ------------------------------------------------------------------------ */
 
   return (
@@ -841,9 +871,7 @@ export default function AboutAdminPage() {
               </AdminNotice>
             )}
 
-            {/* ============================================================ */}
-            {/* HERO SECTION                                                 */}
-            {/* ============================================================ */}
+            {/* HERO SECTION */}
 
             {activeTab === "hero" && (
               <>
@@ -853,8 +881,6 @@ export default function AboutAdminPage() {
                   description="Manage the main About page headline, supporting text and section visibility."
                   number="01 / 04"
                 />
-
-                {/* Hero Preview */}
 
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 sm:p-9">
                   <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full bg-[#007aff]/10 blur-[90px]" />
@@ -911,45 +937,35 @@ export default function AboutAdminPage() {
                     <Field
                       label="Scroll Target ID"
                       value={data.hero.scrollTarget}
-                      onChange={(value) =>
-                        updateHero("scrollTarget", value)
-                      }
+                      onChange={(value) => updateHero("scrollTarget", value)}
                       placeholder="why-wtt"
                     />
 
                     <Field
                       label="Heading Line 1"
                       value={data.hero.headingLine1}
-                      onChange={(value) =>
-                        updateHero("headingLine1", value)
-                      }
+                      onChange={(value) => updateHero("headingLine1", value)}
                       placeholder="TALK IS EASY"
                     />
 
                     <Field
                       label="Heading Line 2"
                       value={data.hero.headingLine2}
-                      onChange={(value) =>
-                        updateHero("headingLine2", value)
-                      }
+                      onChange={(value) => updateHero("headingLine2", value)}
                       placeholder="THE WALK IS"
                     />
 
                     <Field
                       label="Heading Line 3"
                       value={data.hero.headingLine3}
-                      onChange={(value) =>
-                        updateHero("headingLine3", value)
-                      }
+                      onChange={(value) => updateHero("headingLine3", value)}
                       placeholder="WHAT COUNTS"
                     />
 
                     <Field
                       label="Footer Text"
                       value={data.hero.footerText}
-                      onChange={(value) =>
-                        updateHero("footerText", value)
-                      }
+                      onChange={(value) => updateHero("footerText", value)}
                       placeholder="WALK THE TALK"
                     />
                   </div>
@@ -965,9 +981,7 @@ export default function AboutAdminPage() {
               </>
             )}
 
-            {/* ============================================================ */}
-            {/* WHY WTT SECTION                                              */}
-            {/* ============================================================ */}
+            {/* WHY WTT SECTION */}
 
             {activeTab === "whyWtt" && (
               <>
@@ -987,50 +1001,38 @@ export default function AboutAdminPage() {
                       <Field
                         label="Heading Line 1"
                         value={data.whyWtt.headingLine1}
-                        onChange={(value) =>
-                          updateWhyWtt("headingLine1", value)
-                        }
+                        onChange={(value) => updateWhyWtt("headingLine1", value)}
                       />
 
                       <Field
                         label="Heading Line 2"
                         value={data.whyWtt.headingLine2}
-                        onChange={(value) =>
-                          updateWhyWtt("headingLine2", value)
-                        }
+                        onChange={(value) => updateWhyWtt("headingLine2", value)}
                       />
 
                       <Field
                         label="Heading Line 3"
                         value={data.whyWtt.headingLine3}
-                        onChange={(value) =>
-                          updateWhyWtt("headingLine3", value)
-                        }
+                        onChange={(value) => updateWhyWtt("headingLine3", value)}
                       />
 
                       <Field
                         label="Belief Label"
                         value={data.whyWtt.beliefLabel}
-                        onChange={(value) =>
-                          updateWhyWtt("beliefLabel", value)
-                        }
+                        onChange={(value) => updateWhyWtt("beliefLabel", value)}
                       />
 
                       <Field
                         label="Signature"
                         value={data.whyWtt.signature}
-                        onChange={(value) =>
-                          updateWhyWtt("signature", value)
-                        }
+                        onChange={(value) => updateWhyWtt("signature", value)}
                       />
                     </div>
 
                     <TextAreaField
                       label="Belief Description"
                       value={data.whyWtt.description}
-                      onChange={(value) =>
-                        updateWhyWtt("description", value)
-                      }
+                      onChange={(value) => updateWhyWtt("description", value)}
                       rows={6}
                       placeholder="Enter your brand belief and description..."
                     />
@@ -1039,17 +1041,13 @@ export default function AboutAdminPage() {
                       <Field
                         label="Bottom Left Text"
                         value={data.whyWtt.bottomLeft}
-                        onChange={(value) =>
-                          updateWhyWtt("bottomLeft", value)
-                        }
+                        onChange={(value) => updateWhyWtt("bottomLeft", value)}
                       />
 
                       <Field
                         label="Bottom Right Text"
                         value={data.whyWtt.bottomRight}
-                        onChange={(value) =>
-                          updateWhyWtt("bottomRight", value)
-                        }
+                        onChange={(value) => updateWhyWtt("bottomRight", value)}
                       />
                     </div>
                   </div>
@@ -1062,17 +1060,13 @@ export default function AboutAdminPage() {
                   <Toggle
                     label="Display Why WTT Section"
                     checked={data.whyWtt.isActive}
-                    onChange={(value) =>
-                      updateWhyWtt("isActive", value)
-                    }
+                    onChange={(value) => updateWhyWtt("isActive", value)}
                   />
                 </Panel>
               </>
             )}
 
-            {/* ============================================================ */}
-            {/* PRINCIPLES SECTION                                           */}
-            {/* ============================================================ */}
+            {/* PRINCIPLES SECTION */}
 
             {activeTab === "principles" && (
               <>
@@ -1111,8 +1105,7 @@ export default function AboutAdminPage() {
 
                             <div className="min-w-0">
                               <h3 className="truncate text-sm font-bold text-slate-900">
-                                {principle.title ||
-                                  `Principle ${index + 1}`}
+                                {principle.title || `Principle ${index + 1}`}
                               </h3>
 
                               <p className="mt-1 text-[10px] text-slate-500">
@@ -1135,18 +1128,14 @@ export default function AboutAdminPage() {
                           <Field
                             label="Number"
                             value={principle.number}
-                            onChange={(value) =>
-                              updatePrinciple(index, "number", value)
-                            }
+                            onChange={(value) => updatePrinciple(index, "number", value)}
                             placeholder="01"
                           />
 
                           <Field
                             label="Principle Title"
                             value={principle.title}
-                            onChange={(value) =>
-                              updatePrinciple(index, "title", value)
-                            }
+                            onChange={(value) => updatePrinciple(index, "title", value)}
                             placeholder="Enter title"
                           />
 
@@ -1154,11 +1143,7 @@ export default function AboutAdminPage() {
                             label="Display Order"
                             value={String(principle.displayOrder)}
                             onChange={(value) =>
-                              updatePrinciple(
-                                index,
-                                "displayOrder",
-                                Number(value) || 0
-                              )
+                              updatePrinciple(index, "displayOrder", Number(value) || 0)
                             }
                             type="number"
                           />
@@ -1169,11 +1154,7 @@ export default function AboutAdminPage() {
                             label="Description"
                             value={principle.description}
                             onChange={(value) =>
-                              updatePrinciple(
-                                index,
-                                "description",
-                                value
-                              )
+                              updatePrinciple(index, "description", value)
                             }
                             rows={3}
                             placeholder="Enter principle description..."
@@ -1221,9 +1202,7 @@ export default function AboutAdminPage() {
               </>
             )}
 
-            {/* ============================================================ */}
-            {/* LEADERSHIP SECTION                                           */}
-            {/* ============================================================ */}
+            {/* LEADERSHIP SECTION */}
 
             {activeTab === "leadership" && (
               <>
@@ -1339,7 +1318,7 @@ export default function AboutAdminPage() {
                         {/* Profile Card Body */}
 
                         <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[150px_minmax(0,1fr)]">
-                          {/* Image Upload */}
+                          {/* Cloudinary Image Upload */}
 
                           <div className="min-w-0">
                             <label className={labelClass}>
@@ -1347,98 +1326,98 @@ export default function AboutAdminPage() {
                             </label>
 
                             <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-2">
-  {/* Small Image Preview */}
-  <div className="relative h-[72px] w-[56px] overflow-hidden rounded-md border border-slate-200 bg-slate-50">
-    {leader.image ? (
-      <Image
-        src={leader.image}
-        alt={leader.name || "Leadership profile"}
-        width={56}
-        height={72}
-        sizes="56px"
-        className="h-full w-full object-cover"
-      />
-    ) : (
-      <div className="flex h-full flex-col items-center justify-center gap-1 text-slate-400">
-        <ImagePlus className="size-4" />
-        <span className="text-center text-[8px]">No image</span>
-      </div>
-    )}
+                              <div className="relative h-[72px] w-[56px] overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+                                {leader.image?.trim() ? (
+                                  <Image
+                                    src={leader.image.trim()}
+                                    alt={leader.name || "Leadership profile"}
+                                    width={56}
+                                    height={72}
+                                    unoptimized
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full flex-col items-center justify-center gap-1 text-slate-400">
+                                    <ImagePlus className="size-4" />
+                                    <span className="text-center text-[8px]">
+                                      No image
+                                    </span>
+                                  </div>
+                                )}
 
-    {uploadingIndex === index && (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/75 text-slate-900">
-        <Loader2 className="size-4 animate-spin" />
-        <span className="text-[8px]">Uploading</span>
-      </div>
-    )}
-  </div>
+                                {uploadingIndex === index && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/75 text-white">
+                                    <Loader2 className="size-4 animate-spin" />
+                                    <span className="text-[8px]">Uploading</span>
+                                  </div>
+                                )}
+                              </div>
 
-  <p className="mt-2 text-center text-[8px] text-slate-400">
-    Preview: 56 × 72 px
-  </p>
+                              <p className="mt-2 text-center text-[8px] text-slate-400">
+                                Preview: 56 × 72 px
+                              </p>
 
-  {/* Upload Button */}
-  <label
-    className={`mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#007aff]/25 bg-[#007aff]/[0.08] px-2 py-2 text-[9px] font-bold text-[#66adff] transition hover:bg-[#007aff]/15 ${
-      uploadingIndex !== null
-        ? "pointer-events-none opacity-50"
-        : ""
-    }`}
-  >
-    <Upload className="size-3" />
-    Upload Image
+                              <label
+                                className={`mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#007aff]/25 bg-[#007aff]/[0.08] px-2 py-2 text-[9px] font-bold text-[#007aff] transition hover:bg-[#007aff]/15 ${
+                                  uploadingIndex !== null
+                                    ? "pointer-events-none opacity-50"
+                                    : ""
+                                }`}
+                              >
+                                <Upload className="size-3" />
+                                Upload Image
 
-    <input
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      className="hidden"
-      disabled={uploadingIndex !== null}
-      onChange={(event) => {
-        const file = event.target.files?.[0];
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp"
+                                  className="hidden"
+                                  disabled={uploadingIndex !== null}
+                                  onChange={(event) => {
+                                    const file = event.target.files?.[0];
 
-        if (file) {
-          void handleLeaderImageUpload(index, file);
-        }
+                                    if (file) {
+                                      void handleLeaderImageUpload(index, file);
+                                    }
 
-        event.currentTarget.value = "";
-      }}
-    />
-  </label>
+                                    event.currentTarget.value = "";
+                                  }}
+                                />
+                              </label>
 
-  {imageInfo[index] && (
-    <div className="mt-2 w-full rounded-md border border-slate-200 bg-slate-50 p-1.5">
-      <p className="truncate text-[8px] font-medium text-slate-600">
-        {imageInfo[index].name}
-      </p>
-      <p className="mt-1 text-[8px] text-slate-400">
-        {imageInfo[index].size}
-      </p>
-    </div>
-  )}
+                              {imageInfo[index] && (
+                                <div className="mt-2 w-full rounded-md border border-slate-200 bg-slate-50 p-1.5">
+                                  <p className="truncate text-[8px] font-medium text-slate-600">
+                                    {imageInfo[index].name}
+                                  </p>
+                                  <p className="mt-1 text-[8px] text-slate-400">
+                                    {imageInfo[index].size}
+                                  </p>
+                                </div>
+                              )}
 
-  <p className="mt-2 text-center text-[8px] leading-3 text-slate-400">
-    JPG, PNG or WebP
-    <br />
-    Maximum 5 MB
-  </p>
+                              <p className="mt-2 text-center text-[8px] leading-3 text-slate-400">
+                                JPG, PNG or WebP
+                                <br />
+                                Maximum 5 MB
+                              </p>
 
-  {leader.image && (
-    <button
-      type="button"
-      onClick={() => {
-        updateLeader(index, "image", "");
-        setImageInfo((previous) => {
-          const next = { ...previous };
-          delete next[index];
-          return next;
-        });
-      }}
-      className="mt-2 text-[9px] font-semibold text-red-700 transition hover:text-red-700"
-    >
-      Remove Image
-    </button>
-  )}
-</div>
+                              {leader.image && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    updateLeader(index, "image", "");
+                                    setImageInfo((previous) => {
+                                      const next = { ...previous };
+                                      delete next[index];
+                                      return next;
+                                    });
+                                  }}
+                                  className="mt-2 text-[9px] font-semibold text-red-700 transition hover:text-red-700"
+                                >
+                                  Remove Image
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           {/* Profile Fields */}
@@ -1482,11 +1461,7 @@ export default function AboutAdminPage() {
                                     label="Active Profile"
                                     checked={leader.isActive}
                                     onChange={(value) =>
-                                      updateLeader(
-                                        index,
-                                        "isActive",
-                                        value
-                                      )
+                                      updateLeader(index, "isActive", value)
                                     }
                                   />
                                 </div>
@@ -1494,13 +1469,13 @@ export default function AboutAdminPage() {
                             </div>
 
                             <Field
-                              label="Image Path"
+                              label="Cloudinary Image URL"
                               value={leader.image}
                               onChange={(value) =>
                                 updateLeader(index, "image", value)
                               }
-                              placeholder="/uploads/changemakers/profile.jpg"
-                              hint="Automatically updated after successful image upload. You can also edit the image path manually."
+                              placeholder="https://res.cloudinary.com/your-cloud/image/upload/..."
+                              hint="Automatically updated after successful Cloudinary upload. You can also edit the URL manually."
                             />
                           </div>
                         </div>
