@@ -81,22 +81,28 @@ type AboutPageData = {
 };
 
 /* =====================================================
-   LEADERSHIP IMAGE
+   LEADERSHIP IMAGE - CLOUDINARY SUPPORT
 ===================================================== */
 
 function LeaderImage({ leader }: { leader: Leader }) {
   const [imageError, setImageError] = useState(false);
 
+  // Read Cloudinary URL from MongoDB.
+  const imageSrc =
+    typeof leader.image === "string" && leader.image.trim()
+      ? leader.image.trim()
+      : "";
+
   return (
     <div className="relative aspect-[4/4.8] overflow-hidden border border-white/10 bg-[#111116]">
-      {leader.image && !imageError ? (
+      {imageSrc && !imageError ? (
         <motion.div
           whileHover={{ scale: 1.06 }}
           transition={{ duration: 0.7 }}
           className="absolute inset-0"
         >
           <Image
-            src={leader.image}
+            src={imageSrc}
             alt={leader.name || "WTT Leadership"}
             fill
             unoptimized
@@ -162,11 +168,11 @@ export default function AboutPage() {
   }, []);
 
   /* =====================================================
-     IMPORTANT: FETCH DATA ON PAGE LOAD
+     FETCH DATA ON PAGE LOAD
   ===================================================== */
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- This effect intentionally syncs fetched or updated server data.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional initial API fetch.
     void fetchAboutPage();
   }, [fetchAboutPage]);
 
@@ -267,7 +273,6 @@ export default function AboutPage() {
 
   return (
     <main>
-
       {/* ================================================
           HERO SECTION
       ================================================ */}
@@ -360,11 +365,9 @@ export default function AboutPage() {
           {/* Main Content */}
 
           <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1700px] flex-col justify-center px-5 py-10 sm:px-8 md:px-10 lg:px-14 xl:px-16">
-
             {/* Heading and Description */}
 
             <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">
-
               <div className="relative">
                 <div className="overflow-hidden">
                   <motion.h2
@@ -500,11 +503,9 @@ export default function AboutPage() {
           <div className="pointer-events-none absolute inset-0 opacity-[0.04] [background-image:linear-gradient(rgba(255,255,255,.45)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.45)_1px,transparent_1px)] [background-size:80px_80px]" />
 
           <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1600px] flex-col justify-center px-6 py-10 sm:px-10 lg:px-16">
-
             {/* Section Introduction */}
 
             <div className="mb-7 grid gap-6 lg:mb-9 lg:grid-cols-12 lg:items-end">
-
               <div className="lg:col-span-8">
                 <div className="overflow-hidden">
                   <motion.h2
