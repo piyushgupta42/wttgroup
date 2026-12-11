@@ -461,10 +461,11 @@ export default function AboutAdminPage() {
   const isValidCloudinaryUrl = (url: string): boolean => {
     try {
       const parsedUrl = new URL(url);
-
+  
       return (
         parsedUrl.protocol === "https:" &&
-        parsedUrl.hostname === "res.cloudinary.com"
+        parsedUrl.hostname === "res.cloudinary.com" &&
+        parsedUrl.pathname.includes("/image/upload/")
       );
     } catch {
       return false;
