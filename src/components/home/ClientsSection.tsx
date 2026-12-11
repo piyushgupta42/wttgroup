@@ -20,6 +20,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+
 import type { HomeBrandsContent } from "../../types/home";
 
 interface Client {
@@ -27,9 +28,18 @@ interface Client {
   logo: string;
 }
 
+export default function ClientsSection({
+  content,
+}: {
+  content: HomeBrandsContent;
+}) {
+  const clients = content.brands.filter(
+    (brand) =>
+      brand.isActive &&
+      brand.name &&
+      brand.logo
+  );
 
-export default function ClientsSection({ content }: { content: HomeBrandsContent }) {
-  const clients = content.brands.filter((brand) => brand.isActive && brand.name && brand.logo);
   const midpoint = Math.ceil(clients.length / 2);
 
   const rowOne = clients.slice(0, midpoint);
@@ -152,7 +162,9 @@ export default function ClientsSection({ content }: { content: HomeBrandsContent
               {content.headingLine1}
               <br />
               {content.headingLine2}{" "}
-              <span className="text-[#0976b2]">{content.headingAccent}</span>
+              <span className="text-[#0976b2]">
+                {content.headingAccent}
+              </span>
             </motion.h2>
           </div>
 
@@ -173,7 +185,6 @@ export default function ClientsSection({ content }: { content: HomeBrandsContent
               lg:mb-1
             "
           >
-            {/* Lead paragraph */}
             <p
               className="
                 text-lg
@@ -187,7 +198,6 @@ export default function ClientsSection({ content }: { content: HomeBrandsContent
               {content.lead}
             </p>
 
-            {/* Description */}
             <p
               className="
                 mt-5
@@ -339,19 +349,17 @@ function ClientMarquee({
     }
   }, [duration]);
 
-  // Automatic seamless scrolling
+  // AUTOMATIC SEAMLESS SCROLLING
   useAnimationFrame((_, delta) => {
     if (!singleSetWidth.current || isAnimating.current) return;
 
     const movement =
       (speed.current * delta * movementDirection.current) / 1000;
 
-    x.set(
-      normalizePosition(x.get() + movement)
-    );
+    x.set(normalizePosition(x.get() + movement));
   });
 
-  // Measure track dimensions
+  // MEASURE TRACK DIMENSIONS
   useEffect(() => {
     measureTrack();
 
@@ -369,7 +377,7 @@ function ClientMarquee({
     };
   }, [measureTrack]);
 
-  // Directional controls
+  // DIRECTIONAL CONTROLS
   const moveMarquee = (newDirection: -1 | 1) => {
     movementDirection.current = newDirection;
 
@@ -395,7 +403,7 @@ function ClientMarquee({
     });
   };
 
-  // Cleanup animation
+  // CLEANUP ANIMATION
   useEffect(() => {
     return () => {
       clickAnimation.current?.stop();
@@ -547,6 +555,9 @@ function ClientCard({
 }: {
   client: Client;
 }) {
+  // Cloudinary URL from MongoDB, with safe trimming.
+  const logoSrc = client.logo.trim();
+
   return (
     <div
       className="
@@ -586,7 +597,7 @@ function ClientCard({
         }}
       >
         <Image
-          src={client.logo}
+          src={logoSrc}
           alt={client.name}
           fill
           sizes="
