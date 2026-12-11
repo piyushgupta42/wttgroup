@@ -506,7 +506,7 @@ export default function AboutAdminPage() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch("/api/upload/team-image", {
+      const response = await fetch("/api/imageupload/team-image", {
         method: "POST",
         body: formData,
       });
