@@ -22,6 +22,11 @@ type ConnectForm = {
   successMessage: string;
   formDescription: string;
   isActive: boolean;
+  sixOfficesHeadingLine1: string;
+  sixOfficesHeadingLine2: string;
+  sixOfficesDescription: string;
+  ctaText: string;
+  
 };
 
 type Props = {
@@ -50,6 +55,12 @@ const defaultForm: ConnectForm = {
   formDescription:
     "By sending this note, you agree to be contacted by the WTT Team regarding your request.",
   isActive: true,
+  sixOfficesHeadingLine1: "SIX OFFICES",
+  sixOfficesHeadingLine2: "ONE OUTLOOK",
+  sixOfficesDescription:
+    "North or South, East or West, our teams work across culture, creativity, technology and experiences. One Network. Six Offices. Countless Possibilities.",
+  ctaText: "DROP IN FOR A COFFEE",
+
 };
 
 type FieldProps = {
@@ -308,6 +319,51 @@ export default function ConnectEditor({
               onChange={update}
             />
           </div>
+        </div>
+      </section>
+      {/* write the form code form SIX OFFICES
+ONE OUTLOOK
+North or South, East or West, our teams work across culture, creativity, technology and experiences. One Network. Six Offices. Countless Possibilities.
+
+DROP IN FOR A COFFEE */}
+  <section className="space-y-5 border-t border-gray-100 pt-6">
+        <div>
+          <h3 className="font-bold text-gray-900">
+            six offices one outlook
+          </h3>
+          <p className="mt-1 text-xs text-gray-500">
+            Manage the heading, description and ctabox.
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField
+            label="Six Form Heading1"
+            name="sixOfficesHeadingLine1"
+            value={form.sixOfficesHeadingLine1}
+            onChange={update}
+          />
+
+          <FormField
+            label="Six Form Heading2"
+            name="sixOfficesHeadingLine2"
+            value={form.sixOfficesHeadingLine2}
+            onChange={update}
+          />
+
+          <TextareaField
+            label="Six Form Description"
+            name="sixOfficesDescription"
+            value={form.sixOfficesDescription}
+            onChange={update}
+          />
+
+          <FormField
+            label="form Cta Text"
+            name="ctaText"
+            value={form.ctaText}
+            onChange={update}
+          />
         </div>
       </section>
 
