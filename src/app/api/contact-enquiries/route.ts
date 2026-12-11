@@ -256,18 +256,20 @@ export async function POST(request: Request) {
 
       emailSent = true;
     } catch (emailError) {
-      console.error(
-        "WTT enquiry email notification failed:",
-        emailError
-      );
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Your enquiry was saved, but we could not send the email notification. Please call our office or try again shortly.",
-          data: { id: String(savedEnquiry._id), emailSent: false },
-        },
-        { status: 502 }
-      );
+      console.error("WTT enquiry email notification failed:", {
+        message:
+          emailError instanceof Error
+            ? emailError.message
+            : String(emailError),
+        code:
+          typeof emailError === "object" && emailError !== null && "code" in emailError
+            ? emailError.code
+            : undefined,
+        responseCode:
+          typeof emailError === "object" && emailError !== null && "responseCode" in emailError
+            ? emailError.responseCode
+            : undefined,
+      });
     }
 
     return NextResponse.json(
