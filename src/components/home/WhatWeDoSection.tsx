@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -5,10 +6,18 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { WhatWeDoContent } from "../../types/home";
 
-
-
-export default function WhatWeDoSection({ content }: { content: WhatWeDoContent }) {
+export default function WhatWeDoSection({
+  content,
+}: {
+  content: WhatWeDoContent;
+}) {
   const reduceMotion = useReducedMotion();
+
+  // Cloudinary image URL from MongoDB, with local fallback.
+  const imageSrc =
+    typeof content.image === "string" && content.image.trim()
+      ? content.image.trim()
+      : "/images/services/service-01.jpeg";
 
   if (!content.isActive) return null;
 
@@ -26,11 +35,8 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
         lg:min-h-0
       "
     >
-      {/* =====================================================
-          BACKGROUND
-      ====================================================== */}
+      {/* BACKGROUND */}
       <div className="pointer-events-none absolute inset-0">
-        {/* Grid */}
         <div
           className="
             absolute
@@ -44,12 +50,24 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
         {!reduceMotion && (
           <motion.div
             animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -right-[15%] top-[5%] h-[550px] w-[550px] rounded-full bg-[#0976b2]/10 blur-[140px]"
+            transition={{
+              duration: 9,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="
+              absolute
+              -right-[15%]
+              top-[5%]
+              h-[550px]
+              w-[550px]
+              rounded-full
+              bg-[#0976b2]/10
+              blur-[140px]
+            "
           />
         )}
 
-        {/* Left subtle glow */}
         <div
           className="
             absolute
@@ -63,14 +81,11 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
           "
         />
 
-        {/* Vertical borders */}
         <div className="absolute left-0 top-0 h-full w-px bg-white/[0.08]" />
         <div className="absolute right-0 top-0 h-full w-px bg-white/[0.08]" />
       </div>
 
-      {/* =====================================================
-          CONTENT
-      ====================================================== */}
+      {/* CONTENT */}
       <div
         className="
           relative
@@ -92,58 +107,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
           xl:px-16
         "
       >
-        {/* =================================================
-            TOP LABEL
-        ================================================== */}
-        {/* <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
-          className="
-            mb-10
-            flex
-            items-center
-            justify-between
-            border-b
-            border-white/10
-            pb-2
-          "
-        >
-          <div className="flex items-center gap-4">
-            <span className="h-2 w-2 rounded-full bg-[#0976b2]" />
-
-            <span
-              className="
-                text-[10px]
-                font-medium
-                uppercase
-                tracking-[0.3em]
-                text-white/60
-                sm:text-[11px]
-              "
-            >
-              What We Do
-            </span>
-          </div>
-
-          <span
-            className="
-              hidden
-              text-[10px]
-              uppercase
-              tracking-[0.25em]
-              text-white/30
-              sm:block
-            "
-          >
-            {content.bottomText || "Planning · Buying · Innovation"}
-          </span>
-        </motion.div> */}
-
-        {/* =================================================
-            MAIN GRID
-        ================================================== */}
+        {/* MAIN GRID */}
         <div
           className="
             grid
@@ -156,9 +120,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
             xl:gap-14
           "
         >
-          {/* =================================================
-              LEFT CONTENT
-          ================================================== */}
+          {/* LEFT CONTENT */}
           <div className="relative min-w-0">
             <div className="overflow-hidden">
               <motion.h2
@@ -180,7 +142,9 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 {content.headlineLine1}
                 <br />
                 TO{" "}
-                <span className="text-[#0976b2]">{content.headlineAccent}</span>
+                <span className="text-[#0976b2]">
+                  {content.headlineAccent}
+                </span>
               </motion.h2>
             </div>
 
@@ -191,30 +155,37 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 viewport={{ once: true }}
                 transition={{ duration: 0.7, delay: 0.25 }}
                 className="
-                  text-base font-medium leading-7 text-white/90 xl:text-lg
+                  text-base
+                  font-medium
+                  leading-7
+                  text-white/90
+                  xl:text-lg
                 "
               >
                 {content.paragraphs[0]}
               </motion.p>
-              {content.paragraphs.slice(1).join(" ") && <motion.p
-                initial={reduceMotion ? false : { opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.25 }}
-                className="
-                  mt-3
-                  max-w-[700px]
-                  text-sm
-                  leading-7
-                  text-white/55
-                  xl:text-[15px]
-                "
-              >
-                {content.paragraphs.slice(1).join(" ")}
-              </motion.p>}
+
+              {content.paragraphs.slice(1).join(" ") && (
+                <motion.p
+                  initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.7, delay: 0.25 }}
+                  className="
+                    mt-3
+                    max-w-[700px]
+                    text-sm
+                    leading-7
+                    text-white/55
+                    xl:text-[15px]
+                  "
+                >
+                  {content.paragraphs.slice(1).join(" ")}
+                </motion.p>
+              )}
             </div>
 
-            {/* Service cards */}
+            {/* SERVICE CARDS */}
             <div
               className="
                 mt-6
@@ -237,7 +208,25 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                     duration: 0.45,
                     delay: index * 0.05,
                   }}
-                  className="group relative flex min-h-[155px] flex-col border-b border-r border-white/10 bg-transparent p-4 transition-colors duration-300 ease-out hover:bg-[#0976b2] focus-within:bg-[#0976b2] xl:min-h-[165px] xl:p-5"
+                  className="
+                    group
+                    relative
+                    flex
+                    min-h-[155px]
+                    flex-col
+                    border-b
+                    border-r
+                    border-white/10
+                    bg-transparent
+                    p-4
+                    transition-colors
+                    duration-300
+                    ease-out
+                    hover:bg-[#0976b2]
+                    focus-within:bg-[#0976b2]
+                    xl:min-h-[165px]
+                    xl:p-5
+                  "
                 >
                   <div className="flex items-start justify-between gap-5">
                     <span
@@ -267,10 +256,13 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
 
                   <h3
                     className="
-                      mt-5 text-[15px] font-medium
+                      mt-5
+                      text-[15px]
+                      font-medium
                       tracking-[-0.03em]
                       text-white
-                      transition-colors duration-300
+                      transition-colors
+                      duration-300
                       group-hover:text-white
                       xl:text-base
                     "
@@ -280,9 +272,12 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
 
                   <p
                     className="
-                      mt-2 text-[12px] leading-[1.65]
+                      mt-2
+                      text-[12px]
+                      leading-[1.65]
                       text-white/50
-                      transition-colors duration-300
+                      transition-colors
+                      duration-300
                       group-hover:text-white/90
                       xl:text-[13px]
                     "
@@ -294,16 +289,12 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
             </div>
           </div>
 
-          {/* =================================================
-              RIGHT IMAGE
-          ================================================== */}
+          {/* RIGHT IMAGE */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, x: 35 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             viewport={{ once: true }}
-            transition={{
-              duration: 0.8,
-            }}
+            transition={{ duration: 0.8 }}
             className="
               relative
               mx-auto
@@ -313,7 +304,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
               lg:min-w-0
             "
           >
-            {/* Blue frame */}
+            {/* BLUE FRAME */}
             <div
               className="
                 pointer-events-none
@@ -327,7 +318,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
               "
             />
 
-            {/* Image */}
+            {/* IMAGE CONTAINER */}
             <div
               className="
                 group
@@ -341,9 +332,13 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 lg:max-h-[calc(100svh-100px)]
               "
             >
+              {/* CLOUDINARY / LOCAL IMAGE */}
               <Image
-                src={content.image || "/images/services/service-01.jpeg"}
-                alt={content.imageTitle || "Out Of Home advertising campaign"}
+                src={imageSrc}
+                alt={
+                  content.imageTitle ||
+                  "Out Of Home advertising campaign"
+                }
                 fill
                 priority
                 sizes="
@@ -362,7 +357,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 "
               />
 
-              {/* Dark overlay */}
+              {/* DARK OVERLAY */}
               <div
                 className="
                   absolute
@@ -375,7 +370,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 "
               />
 
-              {/* Blue tint */}
+              {/* BLUE TINT */}
               <div
                 className="
                   absolute
@@ -388,7 +383,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 "
               />
 
-              {/* Image label */}
+              {/* IMAGE LABEL */}
               <div
                 className="
                   absolute
@@ -415,7 +410,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                 </span>
               </div>
 
-              {/* Bottom image content */}
+              {/* BOTTOM IMAGE CONTENT */}
               <div
                 className="
                   absolute
@@ -455,7 +450,10 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
                     "
                   >
                     {content.imageTitle || "Visible."}
-                    <span className="text-[#0976b2]"> {content.imageAccent || "Relevant."}</span>
+                    <span className="text-[#0976b2]">
+                      {" "}
+                      {content.imageAccent || "Relevant."}
+                    </span>
                     <br />
                     {content.imageBottomLine || "Impactful."}
                   </div>
@@ -481,7 +479,7 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
               </div>
             </div>
 
-            {/* Corner detail */}
+            {/* CORNER DETAIL */}
             <div
               className="
                 pointer-events-none
@@ -497,11 +495,6 @@ export default function WhatWeDoSection({ content }: { content: WhatWeDoContent 
             />
           </motion.div>
         </div>
-
-        {/* =================================================
-            BOTTOM META
-        ================================================== */}
-        {/* The reference layout closes after the service grid and image. */}
       </div>
     </section>
   );
