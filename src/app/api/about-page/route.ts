@@ -229,13 +229,13 @@ export async function PUT(request: Request) {
         { status: 400 }
       );
     }
-
+    const data = body as Record<string, unknown>;
     // Validation ensures these are objects and arrays.
-    const hero = body.hero as Record<string, unknown>;
-    const whyWtt = body.whyWtt as Record<string, unknown>;
-    const leadership = body.leadership as Record<string, unknown>;
-
-    const principles = body.principles as Record<string, unknown>[];
+    const hero = data.hero as Record<string, unknown>;
+    const whyWtt = data.whyWtt as Record<string, unknown>;
+    const leadership = data.leadership as Record<string, unknown>;
+    
+    const principles = data.principles as Record<string, unknown>[];
     const leaders = leadership.leaders as Record<string, unknown>[];
 
     const updatedData = {
