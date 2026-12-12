@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HomeHeroContent } from "../../types/home";
 
 const DESKTOP_VIDEO =
-  "https://res.cloudinary.com/crggfhx9/video/upload/f_auto,q_auto/v1797054037/WTT_Showreel_final.mp4";
+  "https://res.cloudinary.com/crggfhx9/video/upload/v1797054037/WTT_Showreel_final.mp4";
 
 const MOBILE_VIDEO =
   "https://wttgroup.in/wtt/videos/wtt-showreel-mobile.mp4";
