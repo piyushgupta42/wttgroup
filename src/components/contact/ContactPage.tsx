@@ -217,19 +217,15 @@ function normalizeOffice(
 async function readApiResponse<T>(
   response: Response
 ): Promise<ApiResponse<T>> {
-  const text = await response.text();
-
-  let result: ApiResponse<T>;
+  const responseText = await response.text();
 
   try {
-    result = JSON.parse(text);
+    return JSON.parse(responseText) as ApiResponse<T>;
   } catch {
     throw new Error(
       `Invalid server response. HTTP ${response.status}.`
     );
   }
-
-  return result;
 }
 
 /* -----------------------------------------
@@ -237,16 +233,27 @@ async function readApiResponse<T>(
 ----------------------------------------- */
 
 export default function ContactPage() {
+  /* -----------------------------------------
+     INITIAL CONTENT
+
+     Render immediately without waiting for API.
+  ----------------------------------------- */
+
   const [pageContent, setPageContent] =
-    useState<ContactPageData | null>(null);
+    useState<ContactPageData>({
+      hero: fallbackContent.hero,
+      connect: fallbackContent.connect,
+      outlook: {},
+    });
 
   const [offices, setOffices] = useState<Office[]>([]);
+
   const [activeOffice, setActiveOffice] =
     useState<Office | null>(null);
 
-  const [loading, setLoading] = useState(true);
-  const [pageError, setPageError] = useState("");
-  const [isUnpublished, setIsUnpublished] = useState(false);
+  /* -----------------------------------------
+     FORM STATE
+  ----------------------------------------- */
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -256,9 +263,9 @@ export default function ContactPage() {
      SECTION DATA
   ----------------------------------------- */
 
-  const hero = pageContent?.hero;
-  const connect = pageContent?.connect;
-  const outlook = pageContent?.outlook;
+  const hero = pageContent.hero;
+  const connect = pageContent.connect;
+  const outlook = pageContent.outlook;
 
   /* -----------------------------------------
      ORDER OFFICES
@@ -282,52 +289,80 @@ export default function ContactPage() {
 
   /* -----------------------------------------
      LOAD CONTACT PAGE AND OFFICES
+
+     Background loading. Never blocks rendering.
   ----------------------------------------- */
 
   const loadContactPage = useCallback(async () => {
-    setLoading(true);
-    setPageError("");
-    setIsUnpublished(false);
-
     try {
       const [pageResponse, officesResponse] =
         await Promise.all([
           fetch("/api/contact-page", {
             method: "GET",
             cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
           }),
 
           fetch("/api/offices", {
             method: "GET",
             cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
           }),
         ]);
 
-      /* CONTACT PAGE RESPONSE */
+      /* -------------------------------------
+         CONTACT PAGE RESPONSE
+      ------------------------------------- */
 
-      const pageResult =
-        await readApiResponse<ContactPageData>(pageResponse);
+      try {
+        const pageResult =
+          await readApiResponse<ContactPageData>(
+            pageResponse
+          );
 
-      if (
-        pageResponse.ok &&
-        pageResult.success &&
-        pageResult.data
-      ) {
-        setPageContent(pageResult.data);
-      } else {
-        setPageContent(null);
+        if (
+          pageResponse.ok &&
+          pageResult.success &&
+          pageResult.data
+        ) {
+          setPageContent({
+            ...pageResult.data,
 
-        if (pageResponse.status === 404) {
-          setIsUnpublished(true);
+            hero: {
+              ...fallbackContent.hero,
+              ...(pageResult.data.hero ?? {}),
+            },
+
+            connect: {
+              ...fallbackContent.connect,
+              ...(pageResult.data.connect ?? {}),
+            },
+
+            outlook: {
+              ...(pageResult.data.outlook ?? {}),
+            },
+          });
         } else {
-          setPageError(
+          console.error(
+            "CONTACT PAGE API ERROR:",
             pageResult.message ||
-              "Unable to load Contact Page content."
+              `HTTP ${pageResponse.status}`
           );
         }
+      } catch (error) {
+        console.error(
+          "CONTACT PAGE RESPONSE ERROR:",
+          error
+        );
       }
 
-      /* OFFICES RESPONSE */
+      /* -------------------------------------
+         OFFICES RESPONSE
+      ------------------------------------- */
 
       try {
         const officesResult =
@@ -342,7 +377,8 @@ export default function ContactPage() {
           const normalized = (officesResult.data ?? [])
             .map(normalizeOffice)
             .filter(
-              (office): office is Office => office !== null
+              (office): office is Office =>
+                office !== null
             );
 
           setOffices(normalized);
@@ -361,37 +397,17 @@ export default function ContactPage() {
             );
           });
         } else {
-          setOffices([]);
-          setActiveOffice(null);
-
-          setPageError(
-            (current) =>
-              current ||
-              officesResult.message ||
-              "Unable to load office locations."
+          console.error(
+            "OFFICES API ERROR:",
+            officesResult.message ||
+              `HTTP ${officesResponse.status}`
           );
         }
       } catch (error) {
-        console.error("OFFICES API ERROR:", error);
-
-        setOffices([]);
-        setActiveOffice(null);
-
-        setPageError(
-          (current) =>
-            current || "Unable to load office locations."
-        );
+        console.error("OFFICES API RESPONSE ERROR:", error);
       }
     } catch (error) {
       console.error("CONTACT PAGE LOADING ERROR:", error);
-
-      setPageError(
-        error instanceof Error
-          ? error.message
-          : "Unable to connect to the server."
-      );
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -400,7 +416,6 @@ export default function ContactPage() {
   ----------------------------------------- */
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional initial data loading.
     void loadContactPage();
   }, [loadContactPage]);
 
@@ -665,7 +680,6 @@ export default function ContactPage() {
 
   /* -----------------------------------------
      SIX OFFICES CONTENT MAPPING
-     These fields come from the Connect section.
   ----------------------------------------- */
 
   const sixOfficesHeadingLine1 = readText(
@@ -701,59 +715,11 @@ export default function ContactPage() {
   const outlookIsActive = readBoolean(outlook, "isActive");
 
   /* -----------------------------------------
-     LOADING SCREEN
-  ----------------------------------------- */
-
-  if (loading) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#050509] text-white">
-        <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[#007aff]" />
-
-          <p className="mt-4 text-xs uppercase tracking-[0.2em] text-white/50">
-            Loading WTT Contact
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  /* -----------------------------------------
-     UNPUBLISHED PAGE
-  ----------------------------------------- */
-
-  if (isUnpublished) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#050509] px-5 text-white">
-        <div className="max-w-lg text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#007aff]">
-            WTT GROUP
-          </p>
-
-          <h1 className="mt-5 text-3xl font-bold">
-            Contact page unavailable
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-white/55">
-            This page is currently unpublished. Please check back later.
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  /* -----------------------------------------
      MAIN PAGE
   ----------------------------------------- */
 
   return (
     <main>
-      {pageError && (
-        <div className="bg-[#050509] px-5 py-2 text-center text-xs text-white/60">
-          {pageError}
-        </div>
-      )}
-
       {/* SECTION 01 — CONTACT HERO */}
 
       {heroIsActive && (
@@ -822,7 +788,6 @@ export default function ContactPage() {
         >
           <div className="mx-auto w-full max-w-[1400px]">
             <div className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 xl:gap-24">
-
               {/* LEFT CONTENT */}
 
               <motion.div
@@ -881,7 +846,9 @@ export default function ContactPage() {
 
                       <p className="mt-1 max-w-sm text-xs leading-5 text-black/45">
                         {networkDescription ||
-                          orderedOffices.map((office) => office.city).join(" · ") ||
+                          orderedOffices
+                            .map((office) => office.city)
+                            .join(" · ") ||
                           "Mumbai · Delhi · Bengaluru · Chennai · Hyderabad · Kolkata"}
                       </p>
                     </div>
@@ -1244,7 +1211,7 @@ export default function ContactPage() {
                         delay: index * 0.05,
                       }}
                       aria-pressed={isActive}
-                      className={`group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6 `}
+                      className="group relative flex min-h-[120px] flex-col justify-center border-b border-r border-white/25 p-4 text-left transition-all duration-300 hover:bg-[#050509] hover:shadow-2xl sm:min-h-[145px] sm:p-5 lg:p-6"
                     >
                       <h3 className="text-xl font-semibold tracking-[-0.04em] sm:text-2xl lg:text-3xl">
                         {office.city}
