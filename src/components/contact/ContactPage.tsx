@@ -86,9 +86,9 @@ const cityOrder = [
 const fallbackContent = {
   hero: {
     eyebrow: "CONTACT WTT GROUP",
-    headingLine1: "LET'S",
-    headingLine2: "TALK",
-    headingLine3: "BUSINESS.",
+    headingLine1: "YOUR NEXT",
+    headingLine2: "BIG IDEA",
+    headingLine3: "STARTS HERE.",
     description:
       "Have a project in mind? Let's create something meaningful together.",
     footerText: "GOOD CONVERSATIONS START HERE.",
