@@ -56,43 +56,41 @@ export default function HeroSection({
     >
       {/* Desktop video */}
       <video
-        className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
-        autoPlay
-        muted={isMuted}
-        defaultMuted
-        loop
-        playsInline
-        preload="auto"
-        onCanPlay={handleVideoReady}
-        onError={(event) => {
-          console.error(
-            "Desktop hero video error:",
-            event.currentTarget.error
-          );
-        }}
-      >
-        <source src={DESKTOP_VIDEO} type="video/mp4" />
-      </video>
+  className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
+  autoPlay
+  muted={isMuted}
+  loop
+  playsInline
+  preload="auto"
+  onCanPlay={handleVideoReady}
+  onError={(event) => {
+    console.error(
+      "Desktop hero video error:",
+      event.currentTarget.error
+    );
+  }}
+>
+  <source src={DESKTOP_VIDEO} type="video/mp4" />
+</video>
 
       {/* Mobile video */}
       <video
-        className="absolute inset-0 z-0 h-full w-full object-cover md:hidden"
-        autoPlay
-        muted={isMuted}
-        defaultMuted
-        loop
-        playsInline
-        preload="auto"
-        onCanPlay={handleVideoReady}
-        onError={(event) => {
-          console.error(
-            "Mobile hero video error:",
-            event.currentTarget.error
-          );
-        }}
-      >
-        <source src={MOBILE_VIDEO} type="video/mp4" />
-      </video>
+  className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
+  autoPlay
+  muted={isMuted}
+  loop
+  playsInline
+  preload="auto"
+  onCanPlay={handleVideoReady}
+  onError={(event) => {
+    console.error(
+      "Desktop hero video error:",
+      event.currentTarget.error
+    );
+  }}
+>
+  <source src={MOBILE_VIDEO} type="video/mp4" />
+</video>
 
       {/* Video overlays */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-black/45" />
