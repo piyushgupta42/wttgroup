@@ -3,7 +3,8 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import type { SyntheticEvent } from "react";
 import type { HomeHeroContent } from "../../types/home";
 
 const DESKTOP_VIDEO =
@@ -19,50 +20,7 @@ export default function HeroSection({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [videoSrc, setVideoSrc] = useState<string | null>(null);
-  const [videoLoaded, setVideoLoaded] = useState(false);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Select the correct video based on the visitor's device.
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
-
-    const updateVideoSource = () => {
-      const selectedVideo = mediaQuery.matches
-        ? MOBILE_VIDEO
-        : DESKTOP_VIDEO;
-
-      setVideoSrc((current) =>
-        current === selectedVideo ? current : selectedVideo
-      );
-
-      setVideoLoaded(false);
-    };
-
-    updateVideoSource();
-
-    mediaQuery.addEventListener("change", updateVideoSource);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateVideoSource);
-    };
-  }, []);
-
-  // Start video loading and playback as soon as its source is available.
-  useEffect(() => {
-    const video = videoRef.current;
-
-    if (!video || !videoSrc) return;
-
-    video.load();
-
-    video.play().catch((error) => {
-      console.warn("WTT hero video autoplay:", error);
-    });
-  }, [videoSrc]);
-
-  // Scroll animation.
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 80);
@@ -77,6 +35,18 @@ export default function HeroSection({
     };
   }, []);
 
+  const handleVideoReady = (
+    event: SyntheticEvent<HTMLVideoElement>
+  ) => {
+    const video = event.currentTarget;
+
+    if (video.paused) {
+      video.play().catch((error) => {
+        console.error("WTT hero video playback failed:", error);
+      });
+    }
+  };
+
   if (!content.isActive) return null;
 
   return (
@@ -84,40 +54,53 @@ export default function HeroSection({
       id="home"
       className="relative min-h-[100svh] w-full overflow-hidden bg-black text-white"
     >
-      {/* Hero video */}
-      <div className="absolute inset-0">
-        {videoSrc && (
-          <video
-            ref={videoRef}
-            key={videoSrc}
-            src={videoSrc}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-              videoLoaded ? "opacity-100" : "opacity-0"
-            }`}
-            autoPlay
-            muted={isMuted}
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            onLoadedData={() => setVideoLoaded(true)}
-            onError={() => {
-              console.error("Unable to load WTT hero video:", videoSrc);
-            }}
-          />
-        )}
-      </div>
+      {/* Desktop video */}
+      <video
+        className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
+        autoPlay
+        muted={isMuted}
+        defaultMuted
+        loop
+        playsInline
+        preload="auto"
+        onCanPlay={handleVideoReady}
+        onError={(event) => {
+          console.error(
+            "Desktop hero video error:",
+            event.currentTarget.error
+          );
+        }}
+      >
+        <source src={DESKTOP_VIDEO} type="video/mp4" />
+      </video>
 
-      {/* Loading background */}
-      <div className="absolute inset-0 bg-black" />
+      {/* Mobile video */}
+      <video
+        className="absolute inset-0 z-0 h-full w-full object-cover md:hidden"
+        autoPlay
+        muted={isMuted}
+        defaultMuted
+        loop
+        playsInline
+        preload="auto"
+        onCanPlay={handleVideoReady}
+        onError={(event) => {
+          console.error(
+            "Mobile hero video error:",
+            event.currentTarget.error
+          );
+        }}
+      >
+        <source src={MOBILE_VIDEO} type="video/mp4" />
+      </video>
 
-      {/* Video overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-black/45" />
+      {/* Video overlays */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-black/45" />
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(0,122,255,0.35),transparent_35%)]" />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_80%_50%,rgba(0,122,255,0.35),transparent_35%)]" />
 
       {/* Hero content */}
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-20 lg:px-16">
+      <div className="relative z-20 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-6 pb-16 md:px-10 md:pb-20 lg:px-16">
         <div className="max-w-[1250px]">
           {(content.eyebrow ||
             content.headline ||
@@ -181,13 +164,17 @@ export default function HeroSection({
             aria-label={isMuted ? "Enable sound" : "Mute sound"}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-sm hover:bg-[#007aff]"
           >
-            {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            {isMuted ? (
+              <VolumeX size={18} />
+            ) : (
+              <Volume2 size={18} />
+            )}
           </button>
         </div>
       </div>
 
       {/* Bottom accent */}
-      <div className="absolute bottom-0 left-0 h-[3px] w-full bg-[#007aff]" />
+      <div className="absolute bottom-0 left-0 z-30 h-[3px] w-full bg-[#007aff]" />
     </section>
   );
 }
