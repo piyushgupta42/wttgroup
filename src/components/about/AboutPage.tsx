@@ -11,7 +11,6 @@ import {
 } from "framer-motion";
 import {
   ArrowUpRight,
-  RefreshCw,
   Image as ImageIcon,
 } from "lucide-react";
 
@@ -81,13 +80,52 @@ type AboutPageData = {
 };
 
 /* =====================================================
+   INITIAL CONTENT
+   Render immediately while MongoDB loads in background.
+===================================================== */
+
+const INITIAL_ABOUT_DATA: AboutPageData = {
+  hero: {
+    eyebrow: "WTT / ABOUT US",
+    headingLine1: "TALK IS EASY",
+    headingLine2: "THE WALK IS",
+    headingLine3: "WHAT COUNTS",
+    scrollTarget: "why-wtt",
+    footerText: "",
+    isActive: true,
+  },
+
+  whyWtt: {
+    headingLine1: "",
+    headingLine2: "",
+    headingLine3: "",
+    beliefLabel: "Our Belief",
+    description: "",
+    signature: "Walk The Talk",
+    bottomLeft: "",
+    bottomRight: "",
+    isActive: true,
+  },
+
+  principles: [],
+
+  leadership: {
+    headingLine1: "",
+    headingLine2: "",
+    description: "",
+    closingStatement: "",
+    isActive: true,
+    leaders: [],
+  },
+};
+
+/* =====================================================
    LEADERSHIP IMAGE - CLOUDINARY SUPPORT
 ===================================================== */
 
 function LeaderImage({ leader }: { leader: Leader }) {
   const [imageError, setImageError] = useState(false);
 
-  // Read Cloudinary URL from MongoDB.
   const imageSrc =
     typeof leader.image === "string" && leader.image.trim()
       ? leader.image.trim()
@@ -128,24 +166,30 @@ function LeaderImage({ leader }: { leader: Leader }) {
 ===================================================== */
 
 export default function AboutPage() {
-  const [aboutData, setAboutData] = useState<AboutPageData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  /* =====================================================
+     STATE
+  ===================================================== */
+
+  const [aboutData, setAboutData] =
+    useState<AboutPageData>(INITIAL_ABOUT_DATA);
 
   /* =====================================================
      FETCH ABOUT PAGE API
+     Runs in background without blocking the page.
   ===================================================== */
 
   const fetchAboutPage = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
-
-      const result = await apiRequest<AboutPageData>("/api/about-page", {
-        method: "GET",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
+      const result = await apiRequest<AboutPageData>(
+        "/api/about-page",
+        {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
 
       if (!result.data) {
         throw new Error(
@@ -153,17 +197,37 @@ export default function AboutPage() {
         );
       }
 
-      setAboutData(result.data);
+      setAboutData({
+        ...INITIAL_ABOUT_DATA,
+        ...result.data,
+
+        hero: {
+          ...INITIAL_ABOUT_DATA.hero,
+          ...result.data.hero,
+        },
+
+        whyWtt: {
+          ...INITIAL_ABOUT_DATA.whyWtt,
+          ...result.data.whyWtt,
+        },
+
+        principles: Array.isArray(result.data.principles)
+          ? result.data.principles
+          : [],
+
+        leadership: {
+          ...INITIAL_ABOUT_DATA.leadership,
+          ...result.data.leadership,
+          leaders: Array.isArray(result.data.leadership?.leaders)
+            ? result.data.leadership.leaders
+            : [],
+        },
+      });
     } catch (err) {
       console.error("ABOUT PAGE FETCH ERROR:", err);
 
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while loading About Us."
-      );
-    } finally {
-      setLoading(false);
+      // Keep the existing content visible if the API fails.
+      // No full-page error screen.
     }
   }, []);
 
@@ -172,7 +236,6 @@ export default function AboutPage() {
   ===================================================== */
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional initial API fetch.
     void fetchAboutPage();
   }, [fetchAboutPage]);
 
@@ -193,59 +256,17 @@ export default function AboutPage() {
     damping: 20,
   });
 
-  const orbX = useTransform(smoothX, [-500, 500], [-35, 35]);
-  const orbY = useTransform(smoothY, [-500, 500], [-35, 35]);
+  const orbX = useTransform(
+    smoothX,
+    [-500, 500],
+    [-35, 35]
+  );
 
-  /* =====================================================
-     LOADING STATE
-  ===================================================== */
-
-  if (loading) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#050509]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-[#007aff]" />
-
-          <p className="text-sm font-medium tracking-wider text-white/50">
-            LOADING ABOUT US...
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  /* =====================================================
-     ERROR STATE
-  ===================================================== */
-
-  if (error || !aboutData) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#050509] px-5">
-        <div className="max-w-md text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full border border-red-400/20 bg-red-400/10">
-            <RefreshCw className="size-6 text-red-400" />
-          </div>
-
-          <h2 className="text-2xl font-bold text-white">
-            Unable to load About Us
-          </h2>
-
-          <p className="mt-3 text-sm leading-6 text-white/50">
-            {error || "About page content is currently unavailable."}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => void fetchAboutPage()}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#007aff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0066d9]"
-          >
-            <RefreshCw className="size-4" />
-            Try Again
-          </button>
-        </div>
-      </main>
-    );
-  }
+  const orbY = useTransform(
+    smoothY,
+    [-500, 500],
+    [-35, 35]
+  );
 
   /* =====================================================
      DATABASE CONTENT
@@ -350,6 +371,7 @@ export default function AboutPage() {
                     stitchTiles="stitch"
                   />
                 </filter>
+
                 <rect
                   width="100%"
                   height="100%"
@@ -412,6 +434,7 @@ export default function AboutPage() {
                   <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-white">
                     {whyWtt.beliefLabel || "Our Belief"}
                   </span>
+
                   <span className="h-px flex-1 bg-white/30" />
                 </div>
 
@@ -550,11 +573,7 @@ export default function AboutPage() {
                     }}
                     className="group"
                   >
-                    {/* Leader Image */}
-
                     <LeaderImage leader={leader} />
-
-                    {/* Leader Details */}
 
                     <div className="flex items-center justify-between gap-3 border-b border-white/10 py-3">
                       <h3 className="min-w-0 flex-1 text-base font-semibold uppercase leading-tight tracking-[-0.05em] text-white transition-colors duration-300 group-hover:text-[#0976b2] sm:text-xl lg:text-2xl">
