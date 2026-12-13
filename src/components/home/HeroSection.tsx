@@ -158,27 +158,25 @@ export default function HeroSection({
       {/* Device-specific hero video */}
       {videoSource && (
         <video
-          ref={videoRef}
-          key={videoSource}
-          className="absolute inset-0 z-0 h-full w-full object-cover"
-          autoPlay
-          muted={isMuted}
-          defaultMuted
-          loop
-          playsInline
-          preload="auto"
-          poster=""
-          onLoadedData={(event) => {
-            playVideo(event.currentTarget);
-          }}
-          onCanPlay={(event) => {
-            playVideo(event.currentTarget);
-          }}
-          onError={handleVideoError}
-        >
-          <source src={videoSource} type="video/mp4" />
-          Your browser does not support HTML5 video.
-        </video>
+  ref={videoRef}
+  key={videoSource}
+  className="absolute inset-0 z-0 h-full w-full object-cover"
+  autoPlay
+  muted={isMuted}
+  loop
+  playsInline
+  preload="auto"
+  onLoadedData={(event) => {
+    playVideo(event.currentTarget);
+  }}
+  onCanPlay={(event) => {
+    playVideo(event.currentTarget);
+  }}
+  onError={handleVideoError}
+>
+  <source src={videoSource} type="video/mp4" />
+  Your browser does not support HTML5 video.
+</video>
       )}
 
       {/* Video overlays */}
