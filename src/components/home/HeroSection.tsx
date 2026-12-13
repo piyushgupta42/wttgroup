@@ -75,7 +75,7 @@ export default function HeroSection({
 
       {/* Mobile video */}
       <video
-  className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
+  className="absolute inset-0 z-0 hidden h-full w-full object-cover md:hidden"
   autoPlay
   muted={isMuted}
   loop
