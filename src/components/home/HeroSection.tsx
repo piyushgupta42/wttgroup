@@ -3,7 +3,12 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { SyntheticEvent } from "react";
 import type { HomeHeroContent } from "../../types/home";
 
@@ -20,7 +25,27 @@ export default function HeroSection({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
+  // Detect mobile/tablet screen breakpoint
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+
+    const updateDevice = () => {
+      setIsMobile(mediaQuery.matches);
+    };
+
+    updateDevice();
+
+    mediaQuery.addEventListener("change", updateDevice);
+
+    return () => {
+      mediaQuery.removeEventListener("change", updateDevice);
+    };
+  }, []);
+
+  // Scroll detection
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 80);
@@ -35,62 +60,126 @@ export default function HeroSection({
     };
   }, []);
 
-  const handleVideoReady = (
+  // Attempt video playback
+  const playVideo = useCallback(
+    async (video: HTMLVideoElement) => {
+      if (!video || !video.paused) return;
+
+      try {
+        video.muted = isMuted;
+        await video.play();
+      } catch (error) {
+        console.error("WTT hero video playback failed:", {
+          error,
+          source: video.currentSrc,
+          muted: video.muted,
+          readyState: video.readyState,
+          networkState: video.networkState,
+        });
+      }
+    },
+    [isMuted]
+  );
+
+  // Play video when device-specific source is mounted
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (!video || isMobile === null) return;
+
+    video.muted = isMuted;
+
+    if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      playVideo(video);
+    }
+
+    // Attempt playback after browser loads the video
+    const handleReady = () => {
+      playVideo(video);
+    };
+
+    video.addEventListener("canplay", handleReady);
+
+    return () => {
+      video.removeEventListener("canplay", handleReady);
+    };
+  }, [isMobile, isMuted, playVideo]);
+
+  // Video error handling
+  const handleVideoError = (
     event: SyntheticEvent<HTMLVideoElement>
   ) => {
     const video = event.currentTarget;
 
-    if (video.paused) {
-      video.play().catch((error) => {
-        console.error("WTT hero video playback failed:", error);
-      });
-    }
+    console.error("WTT hero video error:", {
+      source: video.currentSrc,
+      errorCode: video.error?.code,
+      errorMessage: video.error?.message,
+      networkState: video.networkState,
+      readyState: video.readyState,
+    });
+  };
+
+  // Enable / disable video sound
+  const toggleSound = () => {
+    const video = videoRef.current;
+
+    setIsMuted((previous) => {
+      const next = !previous;
+
+      if (video) {
+        video.muted = next;
+
+        if (video.paused) {
+          video.play().catch((error) => {
+            console.error("Video playback failed:", error);
+          });
+        }
+      }
+
+      return next;
+    });
   };
 
   if (!content.isActive) return null;
+
+  const videoSource =
+    isMobile === null
+      ? null
+      : isMobile
+        ? MOBILE_VIDEO
+        : DESKTOP_VIDEO;
 
   return (
     <section
       id="home"
       className="relative min-h-[100svh] w-full overflow-hidden bg-black text-white"
     >
-      {/* Desktop video */}
-      <video
-  className="absolute inset-0 z-0 hidden h-full w-full object-cover md:block"
-  autoPlay
-  muted={isMuted}
-  loop
-  playsInline
-  preload="auto"
-  onCanPlay={handleVideoReady}
-  onError={(event) => {
-    console.error(
-      "Desktop hero video error:",
-      event.currentTarget.error
-    );
-  }}
->
-  <source src={DESKTOP_VIDEO} type="video/mp4" />
-</video>
-
-      {/* Mobile video */}
-      <video
-  className="absolute inset-0 z-0 h-full w-full object-cover md:hidden"
-  autoPlay
-  muted={isMuted}
-  loop
-  playsInline
-  preload="auto"
-  onCanPlay={handleVideoReady}
-  onError={(event) => {
-    console.error(
-      "Desktop hero video error:",
-      event.currentTarget.error
-    );
-  }}
->
-  <source src={MOBILE_VIDEO} type="video/mp4" />
-</video>
+      {/* Device-specific hero video */}
+      {videoSource && (
+        <video
+          ref={videoRef}
+          key={videoSource}
+          className="absolute inset-0 z-0 h-full w-full object-cover"
+          autoPlay
+          muted={isMuted}
+          defaultMuted
+          loop
+          playsInline
+          preload="auto"
+          poster=""
+          onLoadedData={(event) => {
+            playVideo(event.currentTarget);
+          }}
+          onCanPlay={(event) => {
+            playVideo(event.currentTarget);
+          }}
+          onError={handleVideoError}
+        >
+          <source src={videoSource} type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+      )}
 
       {/* Video overlays */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-black/45" />
@@ -142,9 +231,11 @@ export default function HeroSection({
             animate={{ y: scrolled ? 5 : 0 }}
             transition={{ duration: 0.4 }}
             onClick={() => {
-              document.getElementById("what-we-do")?.scrollIntoView({
-                behavior: "smooth",
-              });
+              document
+                .getElementById("what-we-do")
+                ?.scrollIntoView({
+                  behavior: "smooth",
+                });
             }}
             className="group flex items-center gap-4 text-[10px] uppercase tracking-[0.3em] text-white/70"
           >
@@ -158,7 +249,7 @@ export default function HeroSection({
           {/* Sound toggle */}
           <button
             type="button"
-            onClick={() => setIsMuted((previous) => !previous)}
+            onClick={toggleSound}
             aria-label={isMuted ? "Enable sound" : "Mute sound"}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-sm hover:bg-[#007aff]"
           >
