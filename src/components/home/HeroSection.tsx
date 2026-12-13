@@ -16,7 +16,7 @@ const DESKTOP_VIDEO =
   "https://res.cloudinary.com/crggfhx9/video/upload/v1797054037/WTT_Showreel_final.mp4";
 
 const MOBILE_VIDEO =
-  "https://wttgroup.in/wtt/videos/wtt-showreel-mobile.mp4";
+  "https://res.cloudinary.com/crggfhx9/video/upload/v1797160903/wtt-showreel-mobile.mp4";
 
 export default function HeroSection({
   content,
